@@ -1,0 +1,362 @@
+# Interview Prep API Documentation
+
+paths:
+  /v1/interview-prep/evidence:
+    post:
+      tags:
+        - Interview Prep
+      summary: Upload interview prep evidence files
+      description: |
+        Upload evidence files (PDF, DOC, DOCX, JPG, JPEG, PNG, GIF) and/or URLs for interview preparation.
+        Files are stored in Firebase Storage.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        
+        **Max file size:** 10MB per file
+      operationId: uploadEvidence
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                evidenceFiles:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: Evidence files to upload (max 10MB each)
+                evidenceUrls:
+                  type: array
+                  items:
+                    type: string
+                  description: External URLs to include as evidence
+                prepId:
+                  type: string
+                  format: string
+                  description: Optional interview prep record ID to associate evidence with
+                sessionId:
+                  type: string
+                  description: Optional session ID for organizing files
+      responses:
+        '201':
+          description: Evidence uploaded successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadEvidenceResponse'
+        '400':
+          description: Bad request - Invalid file type or size
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized - User not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    get:
+      tags:
+        - Interview Prep
+      summary: Get all interview prep evidence for user
+      description: |
+        Retrieve all evidence items uploaded by the authenticated user.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: getEvidence
+      security:
+        - cookieAuth: []
+      parameters:
+        - in: query
+          name: prepId
+          schema:
+            type: string
+            format: string
+          description: Filter by interview prep record ID
+        - in: query
+          name: sessionId
+          schema:
+            type: string
+          description: Filter by session ID
+      responses:
+        '200':
+          description: Evidence retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetEvidenceResponse'
+        '401':
+          description: Unauthorized - User not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags:
+        - Interview Prep
+      summary: Delete all evidence for a user
+      description: |
+        Delete all evidence items (optionally filtered by prepId or sessionId).
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: deleteAllEvidence
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                prepId:
+                  type: string
+                  format: string
+                  description: Filter by interview prep record ID
+                sessionId:
+                  type: string
+                  description: Filter by session ID
+      responses:
+        '200':
+          description: Evidence deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      deletedCount:
+                        type: integer
+        '401':
+          description: Unauthorized - User not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/interview-prep/evidence/{id}:
+    get:
+      tags:
+        - Interview Prep
+      summary: Get single evidence by ID
+      description: |
+        Retrieve a specific evidence item by its ID.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: getEvidenceById
+      security:
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: string
+          description: Evidence ID
+      responses:
+        '200':
+          description: Evidence retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      evidence:
+                        $ref: '#/components/schemas/EvidenceItem'
+        '401':
+          description: Unauthorized - User not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Evidence not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags:
+        - Interview Prep
+      summary: Delete interview prep evidence
+      description: |
+        Delete a specific evidence item by its ID.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: deleteEvidenceById
+      security:
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: string
+          description: Evidence ID to delete
+      responses:
+        '200':
+          description: Evidence deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteEvidenceResponse'
+        '401':
+          description: Unauthorized - User not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Evidence not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    EvidenceItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: string
+          description: Unique identifier for the evidence item
+        filename:
+          type: string
+          description: Name of the file
+        originalName:
+          type: string
+          description: Original name of the uploaded file
+        url:
+          type: string
+          format: uri
+          description: URL to access the evidence file
+        fileType:
+          type: string
+          description: File extension (e.g., pdf, png, url)
+        size:
+          type: integer
+          description: File size in bytes
+        uploadedAt:
+          type: string
+          format: date-time
+          description: Timestamp when the evidence was uploaded
+        uploadedBy:
+          type: string
+          format: string
+          description: ID of the user who uploaded the evidence
+        storagePath:
+          type: string
+          description: Path in storage (Firebase or URL path)
+        storageType:
+          type: string
+          enum: [firebase, url]
+          description: Type of storage used
+        isUrl:
+          type: boolean
+          description: Whether this is an external URL
+        prepId:
+          type: string
+          format: string
+          nullable: true
+          description: Associated interview prep record ID
+        sessionId:
+          type: string
+          nullable: true
+          description: Session ID for organizing files
+
+    UploadEvidenceResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        statusCode:
+          type: integer
+        data:
+          type: object
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/EvidenceItem'
+            metadata:
+              type: object
+              properties:
+                totalFiles:
+                  type: integer
+                totalSize:
+                  type: integer
+                containsUrls:
+                  type: boolean
+                uploadedAt:
+                  type: string
+                  format: date-time
+
+    GetEvidenceResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        statusCode:
+          type: integer
+        data:
+          type: object
+          properties:
+            evidence:
+              type: array
+              items:
+                $ref: '#/components/schemas/EvidenceItem'
+            count:
+              type: integer
+
+    DeleteEvidenceResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        statusCode:
+          type: integer
+        data:
+          type: object
+          properties:
+            id:
+              type: string
+              format: string
+            storagePath:
+              type: string
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+        statusCode:
+          type: integer

@@ -1,0 +1,305 @@
+# Interview Preparation API Documentation
+
+paths:
+  /v1/interview-preparation:
+    post:
+      tags:
+        - Interview Preparation
+      summary: Create interview preparation data
+      description: Creates interview preparation data with AI-generated questions and answers
+      operationId: createInterviewPrep
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                role:
+                  type: string
+                  description: Job role for interview preparation
+                interviewerInformation:
+                  type: string
+                  description: Information about the interviewer
+                jobLink:
+                  type: string
+                  description: Link to job posting
+                requestor:
+                  type: string
+                  description: Who requested the interview preparation
+                cvId: 
+                  type: string
+                  description: ID of the CV to use for generating questions and answers
+      responses:
+        '200':
+          description: Interview preparation data created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/InterviewPrepQuestionAnswer'
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+
+    get:
+      tags:
+        - Interview Preparation
+      summary: Get interview preparation data
+      description: Retrieves all interview preparation data for the authenticated user
+      operationId: getInterviewPrep
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Interview preparation data retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/InterviewPrepQuestionAnswer'
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+
+    put:
+      tags:
+        - Interview Preparation
+      summary: Update interview preparation data
+      description: Updates interview preparation data
+      operationId: updateInterviewPrep
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+          description: Query parameter (updateQuestionAndAnswers or emailToClient)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: string
+                  description: ID of the interview preparation data
+                interview:
+                  type: array
+                  items:
+                    type: object
+                  description: Updated interview questions and answers
+                userId:
+                  type: string
+                  description: User ID to send email to (for emailToClient)
+                questions:
+                  type: array
+                  items:
+                    type: object
+                  description: Questions to send in email (for emailToClient)
+      responses:
+        '200':
+          description: Interview preparation data updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+
+    delete:
+      tags:
+        - Interview Preparation
+      summary: Delete interview preparation data
+      description: Deletes interview preparation data
+      operationId: deleteInterviewPrep
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: query
+          schema:
+            type: string
+          description: ID of the interview preparation data to delete
+      responses:
+        '200':
+          description: Interview preparation data deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+
+  /v1/interview-preparation/count:
+    get:
+      tags:
+        - Interview Preparation
+      summary: Get interview preparation data count for dashboard
+      description: Retrieves count of interview preparations for dashboard
+      operationId: getInterviewPrepCount
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: dataCount
+          in: query
+          schema:
+            type: string
+          description: Set to "true" to get count
+        - name: period
+          in: query
+          schema:
+            type: string
+          description: Time period (last-24-hrs, last-week, last-month, six-months)
+      responses:
+        '200':
+          description: Interview preparation count retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  interviewsScheduled:
+                    type: integer
+                  period:
+                    type: string
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+
+  /v1/interview-preparation/users:
+    get:
+      tags:
+        - Interview Preparation
+      summary: Get all users (admin only)
+      description: Retrieves all users (admin only)
+      operationId: getAllUsers
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: All users retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        firstName:
+                          type: string
+                        lastName:
+                          type: string
+                        email:
+                          type: string
+                        role:
+                          type: string
+                        uniqueId:
+                          type: string
+                        _id:
+                          type: string
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden (not admin)
+        '500':
+          description: Internal server error
+
+components:
+  schemas:
+    InterviewPrepQuestionAnswer:
+      type: object
+      properties:
+        _id:
+          type: string
+          format: string
+        userId:
+          type: string
+          format: string
+        userRole:
+          type: string
+        jobLink:
+          type: string
+        interviewerInformation:
+          type: string
+        jobAdvertisement:
+          type: string
+        requestor:
+          type: string
+        uploadedDocuments:
+          type: array
+          items:
+            type: object
+            properties:
+              filename:
+                type: string
+              cloudFilename:
+                type: string
+              fileUrl:
+                type: string
+        interview:
+          type: array
+          items:
+            type: object
+        emailSent:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

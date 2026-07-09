@@ -1,0 +1,381 @@
+# Feature API Documentation
+
+paths:
+  /v1/features:
+    get:
+      tags:
+        - Features
+      summary: Get all features
+      description: |
+        Retrieves all subscription features with optional filtering.
+        
+        Supports filtering by:
+        - `isActive` - Filter by active status (true/false)
+        - `tier` - Filter by subscription tier (Emerald, Coral, Free, Copper, Bronze, Silver, Gold, Platinum)
+        - `locationId` - Filter by location ID
+      operationId: getAllFeatures
+      parameters:
+        - name: isActive
+          in: query
+          required: false
+          schema:
+            type: boolean
+          description: Filter by active status
+          example: true
+        - name: tier
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [Emerald, Coral, Free, Copper, Bronze, Silver, Gold, Platinum]
+          description: Filter by subscription tier
+          example: "Gold"
+        - name: locationId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: string
+          description: Filter by location ID
+          example: "123e4567-e89b-12d3-a456-426614174000"
+      responses:
+        '200':
+          description: Features retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Feature'
+              example:
+                success: true
+                message: "Features retrieved successfully"
+                statusCode: 200
+                data:
+                  - id: "123e4567-e89b-12d3-a456-426614174000"
+                    title: "Gold Plan"
+                    tier: "Gold"
+                    price: 299.99
+                    jobApplications: 5
+                    cvResumeRequests: 2
+                    screeningPrep: 1
+                    interviewPrep: 1
+                    resumeDevelopment: 1
+                    validityPeriod: "12 months"
+                    pauseOptionMonths: 6
+                    subscriptionBreak: "Pause anytime"
+                    profileLimit: 3
+                    isTopUp: false
+                    isActive: true
+                    locationIds:
+                      - "123e4567-e89b-12d3-a456-426614174001"
+                    locations:
+                      - id: "123e4567-e89b-12d3-a456-426614174001"
+                        currencyCode: "AUD"
+                        multiplier: "1.0"
+                    createdAt: "2024-01-15T10:30:00Z"
+                    updatedAt: "2024-01-20T14:45:00Z"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Error fetching features"
+                statusCode: 500
+
+  /v1/features/tier/{tier}:
+    get:
+      tags:
+        - Features
+      summary: Get features by subscription tier
+      description: |
+        Retrieves all active features for a specific subscription tier.
+        
+        This endpoint only returns active features for the specified tier.
+      operationId: getFeaturesByTier
+      parameters:
+        - name: tier
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [Emerald, Coral, Free, Copper, Bronze, Silver, Gold, Platinum]
+          description: Subscription tier
+          example: "Gold"
+      responses:
+        '200':
+          description: Features retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Feature'
+              example:
+                success: true
+                message: "Features for Gold tier retrieved successfully"
+                statusCode: 200
+                data:
+                  - id: "123e4567-e89b-12d3-a456-426614174000"
+                    title: "Gold Plan"
+                    tier: "Gold"
+                    price: 299.99
+                    jobApplications: 5
+                    cvResumeRequests: 2
+                    screeningPrep: 1
+                    interviewPrep: 1
+                    resumeDevelopment: 1
+                    validityPeriod: "12 months"
+                    pauseOptionMonths: 6
+                    subscriptionBreak: "Pause anytime"
+                    profileLimit: 3
+                    isTopUp: false
+                    isActive: true
+                    locationIds:
+                      - "123e4567-e89b-12d3-a456-426614174001"
+                    locations:
+                      - id: "123e4567-e89b-12d3-a456-426614174001"
+                        currencyCode: "AUD"
+                        multiplier: "1.0"
+                    createdAt: "2024-01-15T10:30:00Z"
+                    updatedAt: "2024-01-20T14:45:00Z"
+        '400':
+          description: Invalid subscription tier
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Invalid subscription tier"
+                statusCode: 400
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/features/{id}:
+    get:
+      tags:
+        - Features
+      summary: Get feature by ID
+      description: |
+        Retrieves a single feature by its unique identifier.
+      operationId: getFeatureById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: string
+          description: Feature ID
+          example: "123e4567-e89b-12d3-a456-426614174000"
+      responses:
+        '200':
+          description: Feature retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Feature'
+              example:
+                success: true
+                message: "Feature retrieved successfully"
+                statusCode: 200
+                data:
+                  id: "123e4567-e89b-12d3-a456-426614174000"
+                  title: "Gold Plan"
+                  tier: "Gold"
+                  price: 299.99
+                  jobApplications: 5
+                  cvResumeRequests: 2
+                  screeningPrep: 1
+                  interviewPrep: 1
+                  resumeDevelopment: 1
+                  validityPeriod: "12 months"
+                  pauseOptionMonths: 6
+                  subscriptionBreak: "Pause anytime"
+                  profileLimit: 3
+                  isTopUp: false
+                  isActive: true
+                  locationIds:
+                    - "123e4567-e89b-12d3-a456-426614174001"
+                  locations:
+                    - id: "123e4567-e89b-12d3-a456-426614174001"
+                      currencyCode: "AUD"
+                      multiplier: "1.0"
+                  createdAt: "2024-01-15T10:30:00Z"
+                  updatedAt: "2024-01-20T14:45:00Z"
+        '400':
+          description: Feature ID is required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Feature ID is required"
+                statusCode: 400
+        '404':
+          description: Feature not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Feature not found"
+                statusCode: 404
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    Feature:
+      type: object
+      properties:
+        id:
+          type: string
+          format: string
+          description: Unique identifier for the feature
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        title:
+          type: string
+          description: Subscription tier name
+          example: "Gold Plan"
+        tier:
+          type: string
+          enum: [Emerald, Coral, Free, Copper, Bronze, Silver, Gold, Platinum]
+          description: Subscription tier enum
+          example: "Gold"
+        price:
+          type: number
+          format: decimal
+          description: Price in AUD (base currency)
+          example: 299.99
+        jobApplications:
+          type: integer
+          description: Number of client profile applications allowed
+          example: 5
+        cvResumeRequests:
+          type: integer
+          description: Number of CV/Resume uplift/re-development requests (complimentary)
+          example: 2
+        screeningPrep:
+          type: integer
+          description: Number of screening prep sessions
+          example: 1
+        interviewPrep:
+          type: integer
+          description: Number of interview prep sessions
+          example: 1
+        resumeDevelopment:
+          type: integer
+          description: Number of resume development requests
+          example: 1
+        validityPeriod:
+          type: string
+          description: Validity period string (e.g., "6 months", "12 months", "1 year")
+          example: "12 months"
+        pauseOptionMonths:
+          type: integer
+          description: Pause option in months (0, 6, etc.)
+          example: 6
+        subscriptionBreak:
+          type: string
+          description: Subscription break description
+          example: "Pause anytime"
+        profileLimit:
+          type: integer
+          description: Maximum number of profiles allowed
+          example: 3
+        isTopUp:
+          type: boolean
+          description: Whether this is a top-up/upgrade plan
+          example: false
+        description:
+          type: string
+          description: Description of the plan features
+          example: "Perfect for professionals looking to accelerate their career"
+        extra:
+          type: string
+          description: Extra notes or information
+          example: "Includes priority support"
+        isActive:
+          type: boolean
+          description: Whether the plan is active
+          example: true
+        locationIds:
+          type: array
+          description: Array of location IDs where this plan is available
+          items:
+            type: string
+            format: string
+          example:
+            - "123e4567-e89b-12d3-a456-426614174001"
+        locations:
+          type: array
+          description: Associated location details
+          items:
+            $ref: '#/components/schemas/Location'
+        createdAt:
+          type: string
+          format: date-time
+          description: Creation timestamp
+          example: "2024-01-15T10:30:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          description: Last update timestamp
+          example: "2024-01-20T14:45:00Z"
+
+    Location:
+      type: object
+      properties:
+        id:
+          type: string
+          format: string
+          description: Unique identifier for the location
+          example: "123e4567-e89b-12d3-a456-426614174001"
+        currencyCode:
+          type: string
+          description: Currency code for the location
+          example: "AUD"
+        multiplier:
+          type: string
+          description: Price multiplier for the location
+          example: "1.0"
+        createdAt:
+          type: string
+          format: date-time
+          description: Creation timestamp
+          example: "2024-01-15T10:30:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          description: Last update timestamp
+          example: "2024-01-20T14:45:00Z"

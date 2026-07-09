@@ -1,0 +1,714 @@
+# Schedule API Paths
+/v1/schedules:
+  post:
+    tags:
+      - Schedule
+    summary: Create a new schedule
+    description: Creates a new schedule for a coach (Coach only)
+    security:
+      - bearerAuth: []
+      - cookieAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateScheduleRequest'
+    responses:
+      "201":
+        description: Schedule created successfully
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+      "400":
+        description: Bad request
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+      "403":
+        description: Forbidden - Only coaches can create schedules
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+
+/v1/schedules/my-schedules:
+  get:
+    tags:
+      - Schedule
+    summary: Get my schedules
+    description: Get all schedules for the authenticated coach
+    security:
+      - bearerAuth: []
+      - cookieAuth: []
+    responses:
+      "200":
+        description: Schedules retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+
+/v1/schedules/all:
+  get:
+    tags:
+      - Schedule
+    summary: Get all schedules (Admin only)
+    description: Get all schedules in the system (Admin only)
+    security:
+      - bearerAuth: []
+      - cookieAuth: []
+    responses:
+      "200":
+        description: All schedules retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+
+/v1/schedules/book:
+  post:
+    tags:
+      - Schedule
+    summary: Book a session with a coach
+    description: Book a session with a coach using their schedule
+    security:
+      - bearerAuth: []
+      - cookieAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/BookSessionRequest'
+    responses:
+      "201":
+        description: Session booked successfully
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+      "400":
+        description: Bad request
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+      "404":
+        description: Coach or schedule not found
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+
+/v1/schedules/sessions/my-sessions:
+  get:
+    tags:
+      - Schedule
+    summary: Get my sessions (Client)
+    description: Get all sessions for the authenticated client
+    security:
+      - bearerAuth: []
+      - cookieAuth: []
+    responses:
+      "200":
+        description: Sessions retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+
+/v1/schedules/sessions/coach-sessions:
+  get:
+    tags:
+      - Schedule
+    summary: Get coach sessions
+    description: Get all sessions for the authenticated coach
+    security:
+      - bearerAuth: []
+      - cookieAuth: []
+    responses:
+      "200":
+        description: Coach sessions retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+
+/v1/schedules/sessions/{sessionId}:
+  get:
+    tags:
+      - Schedule
+    summary: Get session by ID
+    description: Get a session by its ID
+    security:
+      - bearerAuth: []
+      - cookieAuth: []
+    parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: string
+        description: Session ID
+    responses:
+      "200":
+        description: Session retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+      "404":
+        description: Session not found
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+
+  delete:
+    tags:
+      - Schedule
+    summary: Cancel a session
+    description: Cancel a session (both client and coach can cancel)
+    security:
+      - bearerAuth: []
+      - cookieAuth: []
+    parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: string
+        description: Session ID to cancel
+    responses:
+      "200":
+        description: Session cancelled successfully
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+      "403":
+        description: Forbidden - Can only cancel your own sessions
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+      "404":
+        description: Session not found
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+
+/v1/schedules/coach/{coachId}:
+  get:
+    tags:
+      - Schedule
+    summary: Get public schedules for a coach
+    description: Get all available schedules for a coach with timezone conversion
+    security:
+      - bearerAuth: []
+      - cookieAuth: []
+    parameters:
+      - name: coachId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: string
+        description: Coach ID
+      - name: timezone
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Client timezone for time conversion (e.g., 'Australia/Sydney', 'Africa/Lagos', 'Asia/Kolkata')
+        example: "Africa/Lagos"
+    responses:
+      "200":
+        description: Coach schedules retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+      "404":
+        description: Coach not found
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+
+/v1/schedules/public/{scheduleId}:
+  get:
+    tags:
+      - Schedule
+    summary: Get public schedule by ID
+    description: Get a schedule by ID with timezone conversion
+    security:
+      - bearerAuth: []
+      - cookieAuth: []
+    parameters:
+      - name: scheduleId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: string
+        description: Schedule ID
+      - name: timezone
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Client timezone for time conversion
+        example: "Australia/Sydney"
+    responses:
+      "200":
+        description: Schedule retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+      "404":
+        description: Schedule not found
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+
+/v1/schedules/{scheduleId}:
+  get:
+    tags:
+      - Schedule
+    summary: Get schedule by ID
+    description: Get a schedule by its ID
+    security:
+      - bearerAuth: []
+      - cookieAuth: []
+    parameters:
+      - name: scheduleId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: string
+        description: Schedule ID
+    responses:
+      "200":
+        description: Schedule retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+      "404":
+        description: Schedule not found
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+
+  patch:
+    tags:
+      - Schedule
+    summary: Update a schedule
+    description: Update a schedule (Coach only - own schedules)
+    security:
+      - bearerAuth: []
+      - cookieAuth: []
+    parameters:
+      - name: scheduleId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: string
+        description: Schedule ID
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UpdateScheduleRequest'
+    responses:
+      "200":
+        description: Schedule updated successfully
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+      "403":
+        description: Forbidden - Can only update your own schedules
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+      "404":
+        description: Schedule not found
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+
+  delete:
+    tags:
+      - Schedule
+    summary: Delete a schedule
+    description: Delete a schedule (Coach only - own schedules)
+    security:
+      - bearerAuth: []
+      - cookieAuth: []
+    parameters:
+      - name: scheduleId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: string
+        description: Schedule ID
+    responses:
+      "200":
+        description: Schedule deleted successfully
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+      "403":
+        description: Forbidden - Can only delete your own schedules
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+      "404":
+        description: Schedule not found
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+
+# Component Schemas
+components:
+  schemas:
+    TimeSlot:
+      type: object
+      properties:
+        startTime:
+          type: string
+          description: Start time in HH:MM format
+          example: "09:00"
+        endTime:
+          type: string
+          description: End time in HH:MM format
+          example: "10:00"
+        isBooked:
+          type: boolean
+          description: Whether the time slot is booked
+          default: false
+        hasExpired:
+          type: boolean
+          description: Whether the time slot has expired
+          default: false
+
+    Schedule:
+      type: object
+      properties:
+        id:
+          type: string
+          format: string
+          description: Unique identifier for the schedule
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        timezone:
+          type: string
+          description: Timezone for the schedule
+          example: "Africa/Lagos"
+        date:
+          type: string
+          format: date
+          description: Specific date for the schedule
+          example: "2024-01-15"
+        day:
+          type: string
+          enum:
+            - sunday
+            - monday
+            - tuesday
+            - wednesday
+            - thursday
+            - friday
+            - saturday
+          description: Day of the week
+          example: "monday"
+        time:
+          type: array
+          description: Array of time slots
+          items:
+            $ref: '#/components/schemas/TimeSlot'
+        isAvailable:
+          type: boolean
+          description: Whether the schedule is available
+          default: true
+        isDeleted:
+          type: boolean
+          description: Whether the schedule has been soft deleted
+          default: false
+        coachId:
+          type: string
+          format: string
+          description: ID of the coach who owns this schedule
+          example: "123e4567-e89b-12d3-a456-426614174001"
+        coach:
+          type: object
+          description: Coach information (when populated)
+          properties:
+            id:
+              type: string
+              format: string
+            firstName:
+              type: string
+            lastName:
+              type: string
+            email:
+              type: string
+            profilePicture:
+              type: object
+        createdAt:
+          type: string
+          format: date-time
+          description: Creation timestamp
+        updatedAt:
+          type: string
+          format: date-time
+          description: Last update timestamp
+
+    CreateScheduleRequest:
+      type: object
+      properties:
+        timezone:
+          type: string
+          description: Timezone for the schedule (e.g., 'Africa/Lagos', 'America/New_York')
+          example: "Africa/Lagos"
+        date:
+          type: string
+          format: date
+          description: Specific date for the schedule (optional if using day)
+          example: "2024-01-15"
+        day:
+          type: string
+          enum:
+            - sunday
+            - monday
+            - tuesday
+            - wednesday
+            - thursday
+            - friday
+            - saturday
+          description: Day of the week (optional if using date)
+          example: "monday"
+        time:
+          type: array
+          description: Array of time slots
+          items:
+            type: object
+            required:
+              - startTime
+              - endTime
+            properties:
+              startTime:
+                type: string
+                description: Start time in HH:MM format (24-hour)
+                example: "09:00"
+              endTime:
+                type: string
+                description: End time in HH:MM format (24-hour)
+                example: "10:00"
+              isBooked:
+                type: boolean
+                description: Whether the time slot is booked
+                default: false
+              hasExpired:
+                type: boolean
+                description: Whether the time slot has expired
+                default: false
+          example:
+            - startTime: "09:00"
+              endTime: "10:00"
+              isBooked: false
+              hasExpired: false
+            - startTime: "10:00"
+              endTime: "11:00"
+              isBooked: false
+              hasExpired: false
+        isAvailable:
+          type: boolean
+          description: Whether the schedule is available for booking
+          default: true
+
+    UpdateScheduleRequest:
+      type: object
+      properties:
+        timezone:
+          type: string
+          description: Timezone for the schedule
+          example: "Africa/Lagos"
+        date:
+          type: string
+          format: date
+          description: Specific date for the schedule
+          example: "2024-01-15"
+        day:
+          type: string
+          enum:
+            - sunday
+            - monday
+            - tuesday
+            - wednesday
+            - thursday
+            - friday
+            - saturday
+          description: Day of the week
+          example: "tuesday"
+        time:
+          type: array
+          description: Array of time slots
+          items:
+            type: object
+            required:
+              - startTime
+              - endTime
+            properties:
+              startTime:
+                type: string
+                description: Start time in HH:MM format (24-hour)
+                example: "09:00"
+              endTime:
+                type: string
+                description: End time in HH:MM format (24-hour)
+                example: "10:00"
+              isBooked:
+                type: boolean
+                description: Whether the time slot is booked
+                default: false
+              hasExpired:
+                type: boolean
+                description: Whether the time slot has expired
+                default: false
+        isAvailable:
+          type: boolean
+          description: Whether the schedule is available for booking
+
+    BookSessionRequest:
+      type: object
+      required:
+        - sessionType
+        - coachId
+        - scheduleId
+      properties:
+        sessionType:
+          type: string
+          enum:
+            - screening_preparation
+            - interview_panel
+            - career_consultation
+          description: Type of session to book
+          example: "screening_preparation"
+        coachId:
+          type: string
+          format: string
+          description: ID of the coach to book with
+          example: "123e4567-e89b-12d3-a456-426614174001"
+        scheduleId:
+          type: string
+          format: string
+          description: ID of the schedule to book
+          example: "123e4567-e89b-12d3-a456-426614174002"
+        timeSlotIndex:
+          type: integer
+          description: Index of the time slot in the schedule to book (optional)
+          example: 0
+        description:
+          type: string
+          description: Optional description for the session
+          example: "Need help with interview preparation"
+        timezone:
+          type: string
+          description: Client's timezone
+          example: "Africa/Lagos"
+
+    Session:
+      type: object
+      properties:
+        id:
+          type: string
+          format: string
+          description: Unique identifier for the session
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        sessionType:
+          type: string
+          enum:
+            - screening_preparation
+            - interview_panel
+            - career_consultation
+          description: Type of session
+          example: "screening_preparation"
+        sessionStatus:
+          type: string
+          enum:
+            - scheduled
+            - completed
+            - canceled
+            - rescheduled
+          description: Status of the session
+          example: "scheduled"
+        time:
+          type: object
+          description: Session time slot
+          properties:
+            startTime:
+              type: string
+              example: "09:00"
+            endTime:
+              type: string
+              example: "10:00"
+        duration:
+          type: integer
+          description: Session duration in minutes
+          example: 30
+        description:
+          type: string
+          description: Session description
+          example: "Interview preparation session"
+        meetingLink:
+          type: string
+          description: Meeting link for the session
+          example: "https://meet.google.com/abc-defg-hij"
+        timezone:
+          type: string
+          description: Timezone for the session
+          example: "Africa/Lagos"
+        clientId:
+          type: string
+          format: string
+          description: Client ID
+        coachId:
+          type: string
+          format: string
+          description: Coach ID
+        scheduleId:
+          type: string
+          format: string
+          description: Schedule ID
+        client:
+          type: object
+          description: Client information
+        coach:
+          type: object
+          description: Coach information
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time

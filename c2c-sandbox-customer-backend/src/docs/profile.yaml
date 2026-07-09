@@ -1,0 +1,52 @@
+# Profile API Paths
+/v1/profile/defer-session:
+  post:
+    tags:
+      - Profile
+    summary: Defer coaching session
+    description: Request to defer an upcoming coaching session. Not available for guest users.
+    security:
+      - bearerAuth: []
+      - cookieAuth: []
+    responses:
+      "200":
+        description: Session deferred successfully
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+      "403":
+        description: Forbidden - Guests cannot defer sessions
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+      "404":
+        description: User not found
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+
+/v1/profile/waive-session:
+  post:
+    tags:
+      - Profile
+    summary: Waive coaching session
+    description: Opt out of an upcoming coaching session.
+    security:
+      - bearerAuth: []
+      - cookieAuth: []
+    responses:
+      "200":
+        description: Session waived successfully
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+      "404":
+        description: User not found
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"

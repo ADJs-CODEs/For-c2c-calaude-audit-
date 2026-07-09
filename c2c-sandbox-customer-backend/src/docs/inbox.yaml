@@ -1,0 +1,487 @@
+# OpenAPI specification for Inbox API
+
+paths:
+  /v1/inbox:
+    get:
+      tags:
+        - Inbox
+      summary: Get all messages for the authenticated user
+      description: Retrieve all messages for the authenticated user, optionally filtered by message class
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: class
+          in: query
+          description: Filter messages by class (security, alert, or all)
+          required: false
+          schema:
+            type: string
+            enum: [security, alert, all]
+            default: all
+      responses:
+        '200':
+          description: Messages retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Messages retrieved successfully"
+                  data:
+                    type: object
+                    properties:
+                      messages:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Message'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      tags:
+        - Inbox
+      summary: Create a new message for the authenticated user
+      description: Create a new message for the authenticated user
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+                - body
+              properties:
+                title:
+                  type: string
+                  description: The title of the message
+                  example: "Welcome to C2C"
+                body:
+                  type: string
+                  description: The body content of the message
+                  example: "Welcome to your C2C dashboard!"
+                class:
+                  type: string
+                  enum: [security, alert]
+                  default: alert
+                  description: The class of the message
+                action:
+                  type: object
+                  properties:
+                    title:
+                      type: string
+                      description: The title of the action button
+                      example: "View Details"
+                    url:
+                      type: string
+                      description: The URL for the action button
+                      example: "https://cvtocareer.com/details"
+      responses:
+        '201':
+          description: Message created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Message created successfully"
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        $ref: '#/components/schemas/Message'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    patch:
+      tags:
+        - Inbox
+      summary: Bulk update messages for the authenticated user
+      description: Perform bulk operations on messages (archive, mark read/unread, delete, etc.)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - request
+              properties:
+                request:
+                  type: string
+                  enum: [archive, unarchive, markRead, markUnread, markAllRead, archiveAll, archiveRead, archiveUnread, deleteAll, deleteRead, deleteUnread, deleteArchived]
+                  description: The type of bulk operation to perform
+                  example: markAllRead
+      responses:
+        '200':
+          description: Bulk update completed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Bulk update completed successfully"
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      tags:
+        - Inbox
+      summary: Delete all messages for the authenticated user
+      description: Delete all messages for the authenticated user
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: All messages deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "All messages deleted successfully"
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /v1/inbox/{id}:
+    put:
+      tags:
+        - Inbox
+      summary: Update a specific message for the authenticated user
+      description: Update read/archived status of a specific message
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the message to update
+          schema:
+            type: string
+            example: "12345"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                read:
+                  type: boolean
+                  description: Whether the message has been read
+                  example: true
+                archived:
+                  type: boolean
+                  description: Whether the message has been archived
+                  example: false
+      responses:
+        '200':
+          description: Message updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Message updated successfully"
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        $ref: '#/components/schemas/Message'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Message not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      tags:
+        - Inbox
+      summary: Delete a specific message for the authenticated user
+      description: Delete a specific message by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the message to delete
+          schema:
+            type: string
+            example: "12345"
+      responses:
+        '200':
+          description: Message deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Message deleted successfully"
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Message not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /v1/inbox/stats:
+    get:
+      tags:
+        - Inbox
+      summary: Get message statistics for the authenticated user
+      description: Retrieve statistics about the user's messages (total, unread, archived, etc.)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Message statistics retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Message statistics retrieved successfully"
+                  data:
+                    type: object
+                    properties:
+                      stats:
+                        type: object
+                        properties:
+                          total:
+                            type: integer
+                            description: Total number of messages
+                            example: 10
+                          unread:
+                            type: integer
+                            description: Number of unread messages
+                            example: 3
+                          archived:
+                            type: integer
+                            description: Number of archived messages
+                            example: 2
+                          security:
+                            type: integer
+                            description: Number of security messages
+                            example: 1
+                          alert:
+                            type: integer
+                            description: Number of alert messages
+                            example: 9
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Message:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the message
+          example: "12345"
+        userId:
+          type: string
+          description: ID of the user who owns this message
+          example: "user123"
+        title:
+          type: string
+          description: Title of the message
+          example: "Welcome to C2C"
+        body:
+          type: string
+          description: Body content of the message
+          example: "Welcome to your C2C dashboard!"
+        class:
+          type: string
+          enum: [security, alert]
+          description: Class/category of the message
+          example: "alert"
+        read:
+          type: boolean
+          description: Whether the message has been read
+          example: false
+        archived:
+          type: boolean
+          description: Whether the message has been archived
+          example: false
+        action:
+          type: object
+          nullable: true
+          description: Optional action button for the message
+          properties:
+            title:
+              type: string
+              description: Title of the action button
+              example: "View Details"
+            url:
+              type: string
+              description: URL for the action button
+              example: "https://cvtocareer.com/details"
+        createdAt:
+          type: string
+          format: date-time
+          description: When the message was created
+          example: "2023-01-01T12:00:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          description: When the message was last updated
+          example: "2023-01-01T12:00:00Z"
+
+    Error:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: "An error occurred"
+        statusCode:
+          type: integer
+          example: 500

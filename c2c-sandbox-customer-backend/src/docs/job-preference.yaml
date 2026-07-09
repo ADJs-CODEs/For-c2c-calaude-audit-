@@ -1,0 +1,1381 @@
+# Job Preference API Documentation
+
+paths:
+  /v1/job-preference:
+    get:
+      tags:
+        - Job Preference
+      summary: Get all job preferences
+      description: |
+        Retrieves all job preference profiles (primary and secondary) for the authenticated user.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: getAllJobPreferences
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: All job preferences retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          preferences:
+                          type: object
+                          properties:
+                            primary:
+                              $ref: '#/components/schemas/JobPreferenceResponse'
+                            secondary:
+                              $ref: '#/components/schemas/JobPreferenceResponse'
+              example:
+                success: true
+                message: "All job preferences retrieved successfully"
+                statusCode: 200
+                data:
+                  preferences:
+                    primary:
+                      id: "profile-string-123"
+                      name: "primary"
+                      role: "Software Engineer"
+                      titles: ["Senior Software Engineer", "Lead Developer"]
+                      titlesExcluded: ["Junior Developer"]
+                      keywords: ["React", "Node.js"]
+                      keywordsExcluded: ["Intern"]
+                      country: "Nigeria"
+                      state: ["Lagos", "Abuja"]
+                      stateExcluded: ["Kano"]
+                      city: ["Ikeja", "Victoria Island"]
+                      cityExcluded: ["Surulere"]
+                      jobTypes: ["Full-time"]
+                      minSalary: 50000
+                      maxSalary: 100000
+                      classifications: [{"id": "123", "name": "Engineering"}]
+                      classificationsExcluded: [{"id": "456", "name": "Sales"}]
+                      workingRight: ["Full-time"]
+                      aggregators: [{"aggregatorId": 1, "username": "user123", "password": "password123", "isVerified": true}]
+                      isActive: true
+                      createdAt: "2024-01-15T10:30:00Z"
+                      updatedAt: "2024-01-20T14:45:00Z"
+                    secondary:
+                      id: "profile-stringng-456"
+                      name: "secondary"
+                      role: "Product Manager"
+                      titles: ["Senior Product Manager"]
+                      titlesExcluded: []
+                      keywords: ["Product", "Management"]
+                      keywordsExcluded: []
+                      country: "Nigeria"
+                      state: ["Lagos"]
+                      stateExcluded: []
+                      city: ["Ikeja"]
+                      cityExcluded: []
+                      jobTypes: ["Full-time"]
+                      minSalary: 60000
+                      maxSalary: 120000
+                      classifications: [{"id": "789", "name": "Product"}]
+                      classificationsExcluded: []
+                      workingRight: ["Full-time"]
+                      aggregators: []
+                      isActive: true
+                      createdAt: "2024-01-16T11:00:00Z"
+                      updatedAt: "2024-01-16T11:00:00Z"
+        '401':
+          description: Unauthorized - No valid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Unauthorized access"
+                statusCode: 401
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "User not found"
+                statusCode: 404
+
+  /v1/job-preference/history:
+    get:
+      tags:
+        - Job Preference
+      summary: Get job preference history
+      description: |
+        Returns a paginated audit trail of all changes made to the authenticated user's job preference profiles.
+
+        Each record includes a full snapshot of the profile at the time of the change, the list of fields that were modified, and the source of the update.
+
+        **Authentication Required:** This endpoint requires a valid access token.
+
+        **Filtering:** Pass `profileType=primary` or `profileType=secondary` to scope results to a single profile.
+
+        **Pagination:** Use `page` and `limit` query parameters. `limit` is capped at 100.
+      operationId: getJobPreferenceHistory
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - in: query
+          name: profileType
+          required: false
+          schema:
+            type: string
+            enum: [primary, secondary]
+          description: Filter history by profile type. Omit to return history for both profiles.
+          example: primary
+        - in: query
+          name: page
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          description: Page number (1-based)
+          example: 1
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: Number of records per page (max 100)
+          example: 20
+      responses:
+        '200':
+          description: Job preference history retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          history:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/JobPreferenceHistoryRecord'
+                          total:
+                            type: integer
+                            description: Total number of history records matching the filter
+                            example: 42
+                          page:
+                            type: integer
+                            description: Current page number
+                            example: 1
+                          totalPages:
+                            type: integer
+                            description: Total number of pages
+                            example: 3
+              example:
+                success: true
+                message: "Job preference history retrieved successfully"
+                statusCode: 200
+                data:
+                  history:
+                    - id: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+                      userId: "user-uuid-123"
+                      profileId: "profile-uuid-456"
+                      profileType: "primary"
+                      updatedFields: ["role", "titles", "minSalary"]
+                      updateSource: "user_update"
+                      preferenceSnapshot:
+                        role: "Software Engineer"
+                        titles: ["Senior Software Engineer"]
+                        minSalary: 60000
+                        maxSalary: 100000
+                      createdAt: "2024-01-20T14:45:00Z"
+                  total: 42
+                  page: 1
+                  totalPages: 3
+        '401':
+          description: Unauthorized - No valid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Unauthorized access"
+                statusCode: 401
+
+  /v1/job-preference/{profileType}:
+    get:
+      tags:
+        - Job Preference
+      summary: Get specific job preference profile
+      description: |
+        Retrieves a specific job preference profile (primary or secondary) for the authenticated user.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        
+        **Profile Type:** Use 'primary' or 'secondary'
+        
+        **Query Parameters:** Use these to get specific sections of the job preference:
+        - `step01=true` - Get role, titles, keywords, country, states, cities
+        - `step02=true` - Get job types, salary, classifications
+        - `step03=true` - Get working rights, job types, salary, classifications
+        - `step04=true` - Get aggregators
+        
+        **Auto-Creation:** If the profile doesn't exist, it will be automatically created.
+      operationId: getJobPreference
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: profileType
+          required: true
+          schema:
+            type: string
+            enum: [primary, secondary]
+          description: The profile type to retrieve
+          example: primary
+        - in: query
+          name: step01
+          schema:
+            type: boolean
+          description: Get step 1 data (role, titles, keywords, location)
+          example: true
+        - in: query
+          name: step02
+          schema:
+            type: boolean
+          description: Get step 2 data (job types, salary, classifications)
+          example: true
+        - in: query
+          name: step03
+          schema:
+            type: boolean
+          description: Get step 3 data (working rights, job types, salary, classifications)
+          example: true
+        - in: query
+          name: step04
+          schema:
+            type: boolean
+          description: Get step 4 data (aggregators)
+          example: true
+        - in: query
+          name: isDashboard
+          schema:
+            type: boolean
+          description: Whether this is a dashboard request
+          example: false
+      responses:
+        '200':
+          description: Job preference retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          jobPreference:
+                            type: object
+                            description: Job preference data based on query parameters
+              example:
+                success: true
+                message: "Primary job preference retrieved successfully"
+                statusCode: 200
+                data:
+                  jobPreference:
+                    role: "Software Engineer"
+                    roleTitlesInclude: ["Senior Software Engineer", "Lead Developer"]
+                    roleTitlesExclude: ["Junior Developer"]
+                    keywordsWithinTitles: ["React", "Node.js"]
+                    wordsExcludedWithinTitles: ["Intern"]
+                    country: "Nigeria"
+                    statesInclude: ["Lagos", "Abuja"]
+                    statesExclude: ["Kano"]
+                    citiesInclude: ["Ikeja", "Victoria Island"]
+                    citiesExclude: ["Surulere"]
+        '401':
+          description: Unauthorized - No valid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Unauthorized access"
+                statusCode: 401
+
+    patch:
+      tags:
+        - Job Preference
+      summary: Update specific job preference profile
+      description: |
+        Updates a specific job preference profile (primary or secondary) for the authenticated user.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        
+        **Profile Type:** Use 'primary' or 'secondary'
+        
+        **Query Parameters:** Use these to update specific sections of the job preference:
+        - `step01=true` - Update role, titles, keywords, country, states, cities
+        - `step02=true` - Update job types, salary, classifications, industries, advertisers
+        - `step03=true` - Update working rights, job types, salary, classifications
+        - `step04=true` - Update body, cover letter, additional comments, aggregators
+        
+        **Slack Notification:** A Slack notification will be sent when the profile is updated.
+      operationId: updateJobPreference
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: profileType
+          required: true
+          schema:
+            type: string
+            enum: [primary, secondary]
+          description: The profile type to update
+          example: primary
+        - in: query
+          name: step01
+          schema:
+            type: boolean
+          description: Update step 1 data (role, titles, keywords, location)
+          example: true
+        - in: query
+          name: step02
+          schema:
+            type: boolean
+          description: Update step 2 data (job types, salary, classifications, industries, advertisers)
+          example: true
+        - in: query
+          name: step03
+          schema:
+            type: boolean
+          description: Update step 3 data (working rights, job types, salary, classifications)
+          example: true
+        - in: query
+          name: step04
+          schema:
+            type: boolean
+          description: Update step 4 data (body, cover letter, additional comments, aggregators)
+          example: true
+        - in: query
+          name: isDashboard
+          schema:
+            type: boolean
+          description: Whether this is a dashboard request
+          example: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateJobPreferenceRequest'
+            example:
+              courseOfStudy: "Computer Science"
+              roleTitlesInclude: ["Senior Software Engineer", "Lead Developer"]
+              roleTitlesExclude: ["Junior Developer"]
+              keywordsWithinTitles: ["React", "Node.js"]
+              wordsExcludedWithinTitles: ["Intern"]
+              country:
+                label: "Nigeria"
+                value: "NG"
+              statesInclude:
+                - label: "Lagos"
+                  value: "LA"
+                - label: "Abuja"
+                  value: "AB"
+              statesExclude:
+                - label: "Kano"
+                  value: "KN"
+              citiesInclude:
+                - label: "Ikeja"
+                  value: "IK"
+                - label: "Victoria Island"
+                  value: "VI"
+              citiesExclude:
+                - label: "Surulere"
+                  value: "SU"
+      responses:
+        '200':
+          description: Job preference updated successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          jobPreference:
+                            type: object
+                            properties:
+                              success:
+                                type: boolean
+                                example: true
+                              message:
+                                type: string
+                                example: "Primary job preference updated successfully"
+                              profile:
+                                $ref: '#/components/schemas/JobPreferenceResponse'
+              example:
+                success: true
+                message: "Primary job preference updated successfully"
+                statusCode: 200
+                data:
+                  jobPreference:
+                    success: true
+                    message: "Primary job preference updated successfully"
+                    profile:
+                      id: "profile-string-123"
+                      name: "primary"
+                      role: "Software Engineer"
+                      titles: ["Senior Software Engineer", "Lead Developer"]
+                      titlesExcluded: ["Junior Developer"]
+                      keywords: ["React", "Node.js"]
+                      keywordsExcluded: ["Intern"]
+                      country: "Nigeria"
+                      state: ["Lagos", "Abuja"]
+                      stateExcluded: ["Kano"]
+                      city: ["Ikeja", "Victoria Island"]
+                      cityExcluded: ["Surulere"]
+                      jobTypes: ["Full-time"]
+                      minSalary: 50000
+                      maxSalary: 100000
+                      classifications: [{"id": "123", "name": "Engineering"}]
+                      classificationsExcluded: [{"id": "456", "name": "Sales"}]
+                      workingRight: ["Full-time"]
+                      aggregators: [{"aggregatorId": 1, "username": "user123", "password": "password123", "isVerified": true}]
+                      isActive: true
+                      createdAt: "2024-01-15T10:30:00Z"
+                      updatedAt: "2024-01-20T14:45:00Z"
+        '400':
+          description: Bad request - Invalid data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Invalid data provided"
+                statusCode: 400
+        '401':
+          description: Unauthorized - No valid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Unauthorized access"
+                statusCode: 401
+
+  /v1/job-preference/{profileType}/full:
+    post:
+      tags:
+        - Job Preference
+      summary: Create or update specific job preference profile with full data
+      description: |
+        Creates or updates a specific job preference profile (primary or secondary) with complete job preference data.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        
+        **Profile Type:** Use 'primary' or 'secondary'
+        
+        **Full Data:** This endpoint accepts all job preference fields at once, unlike the PATCH endpoint which updates specific steps.
+        
+        **Route:** Use `/v1/job-preference/{profileType}/full` for full data updates.
+        
+        **Slack Notification:** A Slack notification will be sent when the profile is created or updated.
+      operationId: createOrUpdateJobPreference
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: profileType
+          required: true
+          schema:
+            type: string
+            enum: [primary, secondary]
+          description: The profile type to create or update
+          example: secondary
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobPreferenceFormData'
+            example:
+              role: "Product Manager"
+              titles: ["Senior Product Manager", "Product Lead"]
+              titlesExcluded: ["Junior Product Manager"]
+              keywords: ["Product", "Management", "Strategy"]
+              keywordsExcluded: ["Intern"]
+              country: "Nigeria"
+              state: ["Lagos", "Abuja"]
+              stateExcluded: ["Kano"]
+              city: ["Ikeja", "Victoria Island"]
+              cityExcluded: ["Surulere"]
+              jobTypes: ["Full-time", "Contract"]
+              minSalary: 60000
+              maxSalary: 120000
+              classifications: [{"id": "789", "name": "Product"}]
+              classificationsExcluded: []
+              workingRight: ["Full-time"]
+              aggregators: [{"aggregatorId": 2, "username": "pmuser123", "password": "pm123", "isVerified": true}]
+              coverletterIncluded: true
+              additionalComments: "Looking for product management roles"
+      responses:
+        '200':
+          description: Job preference created or updated successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          success:
+                            type: boolean
+                            example: true
+                          message:
+                            type: string
+                            example: "Secondary job preference created successfully"
+                          profile:
+                            $ref: '#/components/schemas/JobPreferenceResponse'
+              example:
+                success: true
+                message: "Secondary job preference created successfully"
+                statusCode: 200
+                data:
+                  success: true
+                  message: "Secondary job preference created successfully"
+                  profile:
+                    id: "profile-string-456"
+                    name: "secondary"
+                    role: "Product Manager"
+                    titles: ["Senior Product Manager", "Product Lead"]
+                    titlesExcluded: ["Junior Product Manager"]
+                    keywords: ["Product", "Management", "Strategy"]
+                    keywordsExcluded: ["Intern"]
+                    country: "Nigeria"
+                    state: ["Lagos", "Abuja"]
+                    stateExcluded: ["Kano"]
+                    city: ["Ikeja", "Victoria Island"]
+                    cityExcluded: ["Surulere"]
+                    jobTypes: ["Full-time", "Contract"]
+                    minSalary: 60000
+                    maxSalary: 120000
+                    classifications: [{"id": "789", "name": "Product"}]
+                    classificationsExcluded: []
+                    workingRight: ["Full-time"]
+                    aggregators: [{"aggregatorId": 2, "username": "pmuser123", "password": "pm123", "isVerified": true}]
+                    isActive: true
+                    createdAt: "2024-01-16T11:00:00Z"
+                    updatedAt: "2024-01-16T11:00:00Z"
+        '400':
+          description: Bad request - Invalid data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Invalid data provided"
+                statusCode: 400
+        '401':
+          description: Unauthorized - No valid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Unauthorized access"
+                statusCode: 401
+
+components:
+  schemas:
+    JobPreferenceHistoryRecord:
+      type: object
+      description: A single audit record capturing a snapshot of a job preference profile at the time of a change
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: History record ID
+          example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        userId:
+          type: string
+          format: uuid
+          description: ID of the user who owns the profile
+          example: "user-uuid-123"
+        profileId:
+          type: string
+          format: uuid
+          description: ID of the profile that was changed
+          example: "profile-uuid-456"
+        profileType:
+          type: string
+          enum: [primary, secondary]
+          description: Profile type that was changed
+          example: "primary"
+        updatedFields:
+          type: array
+          description: Names of the fields that were modified in this update
+          items:
+            type: string
+          example: ["role", "titles", "minSalary"]
+        updateSource:
+          type: string
+          description: Source of the update (e.g. user_update, create, system_update)
+          example: "user_update"
+        preferenceSnapshot:
+          type: object
+          description: Full profile snapshot captured at the time of the change
+          additionalProperties: true
+          example:
+            role: "Software Engineer"
+            titles: ["Senior Software Engineer"]
+            minSalary: 60000
+            maxSalary: 100000
+        createdAt:
+          type: string
+          format: date-time
+          description: Timestamp of when this history record was created
+          example: "2024-01-20T14:45:00Z"
+
+    JobPreferenceResponse:
+      type: object
+      description: Job preference profile response
+      properties:
+        id:
+          type: string
+          description: Profile ID
+          example: "profile-string-123"
+        name:
+          type: string
+          enum: [primary, secondary]
+          description: Profile type
+          example: "primary"
+        role:
+          type: string
+          description: Job role
+          example: "Software Engineer"
+        titles:
+          type: array
+          description: Job titles
+          items:
+            type: string
+          example: ["Senior Software Engineer", "Lead Developer"]
+        titlesExcluded:
+          type: array
+          description: Excluded job titles
+          items:
+            type: string
+          example: ["Junior Developer"]
+        keywords:
+          type: array
+          description: Keywords
+          items:
+            type: string
+          example: ["React", "Node.js"]
+        keywordsExcluded:
+          type: array
+          description: Excluded keywords
+          items:
+            type: string
+          example: ["Intern"]
+        country:
+          type: string
+          description: Country
+          example: "Nigeria"
+        state:
+          type: array
+          description: States
+          items:
+            type: string
+          example: ["Lagos", "Abuja"]
+        stateExcluded:
+          type: array
+          description: Excluded states
+          items:
+            type: string
+          example: ["Kano"]
+        city:
+          type: array
+          description: Cities
+          items:
+            type: string
+          example: ["Ikeja", "Victoria Island"]
+        cityExcluded:
+          type: array
+          description: Excluded cities
+          items:
+            type: string
+          example: ["Surulere"]
+        jobTypes:
+          type: array
+          description: Job types
+          items:
+            type: string
+          example: ["Full-time"]
+        minSalary:
+          type: number
+          description: Minimum salary
+          example: 50000
+        maxSalary:
+          type: number
+          description: Maximum salary
+          example: 100000
+        classifications:
+          type: array
+          description: Classifications
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                example: "123"
+              name:
+                type: string
+                example: "Engineering"
+          example: [{"id": "123", "name": "Engineering"}]
+        classificationsExcluded:
+          type: array
+          description: Excluded classifications
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                example: "456"
+              name:
+                type: string
+                example: "Sales"
+          example: [{"id": "456", "name": "Sales"}]
+        workingRight:
+          type: array
+          description: Working rights
+          items:
+            type: string
+          example: ["Full-time"]
+        aggregators:
+          type: array
+          description: Aggregator links
+          items:
+            type: object
+            properties:
+              aggregatorId:
+                type: integer
+                example: 1
+              username:
+                type: string
+                example: "user123"
+              password:
+                type: string
+                example: "password123"
+              isVerified:
+                type: boolean
+                example: true
+          example: [{"aggregatorId": 1, "username": "user123", "password": "password123", "isVerified": true}]
+        isActive:
+          type: boolean
+          description: Whether profile is active
+          example: true
+        createdAt:
+          type: string
+          format: date-time
+          description: Creation date
+          example: "2024-01-15T10:30:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          description: Last update date
+          example: "2024-01-20T14:45:00Z"
+
+    JobPreferenceFormData:
+      type: object
+      description: Complete job preference form data
+      properties:
+        role:
+          type: string
+          description: Job role
+          example: "Software Engineer"
+        titles:
+          type: array
+          description: Job titles
+          items:
+            type: string
+          example: ["Senior Software Engineer", "Lead Developer"]
+        titlesExcluded:
+          type: array
+          description: Excluded job titles
+          items:
+            type: string
+          example: ["Junior Developer"]
+        keywordsExcluded:
+          type: array
+          description: Excluded keywords
+          items:
+            type: string
+          example: ["Intern"]
+        keywords:
+          type: array
+          description: Keywords
+          items:
+            type: string
+          example: ["React", "Node.js"]
+        country:
+          type: string
+          description: Country
+          example: "Nigeria"
+        stateExcluded:
+          type: array
+          description: Excluded states
+          items:
+            type: string
+          example: ["Kano"]
+        includedJobTitles:
+          type: array
+          description: Included job titles
+          items:
+            type: string
+          example: ["Senior Developer"]
+        cityExcluded:
+          type: array
+          description: Excluded cities
+          items:
+            type: string
+          example: ["Surulere"]
+        locations:
+          type: array
+          description: Locations
+          items:
+            type: string
+          example: ["Lagos", "Abuja"]
+        municipals:
+          type: array
+          description: Municipalities
+          items:
+            type: string
+          example: ["Ikeja"]
+        municipalsExcluded:
+          type: array
+          description: Excluded municipalities
+          items:
+            type: string
+          example: ["Surulere"]
+        city:
+          type: array
+          description: Cities
+          items:
+            type: string
+          example: ["Ikeja", "Victoria Island"]
+        advertisers:
+          type: array
+          description: Advertisers
+          items:
+            type: string
+          example: ["Tech Company"]
+        advertisersExcluded:
+          type: array
+          description: Excluded advertisers
+          items:
+            type: string
+          example: ["Retail Company"]
+        jobTypes:
+          type: array
+          description: Job types
+          items:
+            type: string
+          example: ["Full-time", "Contract"]
+        jobTypesExcluded:
+          type: array
+          description: Excluded job types
+          items:
+            type: string
+          example: ["Internship"]
+        minSalary:
+          type: number
+          description: Minimum salary
+          example: 50000
+        maxSalary:
+          type: number
+          description: Maximum salary
+          example: 100000
+        industries:
+          type: array
+          description: Industries
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                example: "tech"
+              name:
+                type: string
+                example: "Technology"
+          example: [{"id": "tech", "name": "Technology"}]
+        industriesIncluded:
+          type: array
+          description: Included industries
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                example: "tech"
+              name:
+                type: string
+                example: "Technology"
+          example: [{"id": "tech", "name": "Technology"}]
+        industriesExcluded:
+          type: array
+          description: Excluded industries
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                example: "retail"
+              name:
+                type: string
+                example: "Retail"
+          example: [{"id": "retail", "name": "Retail"}]
+        classifications:
+          type: array
+          description: Classifications
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                example: "123"
+              name:
+                type: string
+                example: "Engineering"
+          example: [{"id": "123", "name": "Engineering"}]
+        classificationsIncluded:
+          type: array
+          description: Included classifications
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                example: "123"
+              name:
+                type: string
+                example: "Engineering"
+          example: [{"id": "123", "name": "Engineering"}]
+        classificationsExcluded:
+          type: array
+          description: Excluded classifications
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                example: "456"
+              name:
+                type: string
+                example: "Sales"
+          example: [{"id": "456", "name": "Sales"}]
+        workingRight:
+          type: array
+          description: Working rights
+          items:
+            type: string
+          example: ["Full-time"]
+        body:
+          type: array
+          description: Body keywords
+          items:
+            type: string
+          example: ["Remote"]
+        bodyExcluded:
+          type: array
+          description: Excluded body keywords
+          items:
+            type: string
+          example: ["On-site"]
+        coverletterIncluded:
+          type: boolean
+          description: Whether cover letter is included
+          example: true
+        additionalComments:
+          type: string
+          description: Additional comments
+          example: "Looking for remote opportunities"
+        socialSecurityNumber:
+          type: string
+          description: Social security number
+          example: "123-45-6789"
+        taxIdentificationNumber:
+          type: string
+          description: Tax identification number
+          example: "123456789"
+        maritalStatus:
+          type: string
+          description: Marital status
+          example: "Single"
+        disabilityStatus:
+          type: string
+          description: Disability status
+          example: "None"
+        dateOfBirth:
+          type: string
+          description: Date of birth
+          example: "1990-01-01"
+        veteran:
+          type: boolean
+          description: Whether user is a veteran
+          example: false
+        isResumeVariationDeveloped:
+          type: boolean
+          description: Whether resume variation is developed
+          example: false
+        isAiForCriteriaSelectionAllowed:
+          type: boolean
+          description: Whether AI criteria selection is allowed
+          example: true
+        questions:
+          type: array
+          description: Questions
+          items:
+            type: object
+          example: []
+        aggregators:
+          type: array
+          description: Aggregator links
+          items:
+            type: object
+            properties:
+              aggregatorId:
+                type: integer
+                example: 1
+              username:
+                type: string
+                example: "user123"
+              password:
+                type: string
+                example: "password123"
+              isVerified:
+                type: boolean
+                example: true
+          example: [{"aggregatorId": 1, "username": "user123", "password": "password123", "isVerified": true}]
+
+    UpdateJobPreferenceRequest:
+      type: object
+      description: Job preference update request based on step
+      properties:
+        # Step 01 fields
+        courseOfStudy:
+          type: string
+          description: Course of study
+          example: "Computer Science"
+        roleTitlesInclude:
+          type: array
+          description: Job titles to include
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+                example: "Senior Software Engineer"
+              value:
+                type: string
+                example: "senior-software-engineer"
+        roleTitlesExclude:
+          type: array
+          description: Job titles to exclude
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+                example: "Junior Developer"
+              value:
+                type: string
+                example: "junior-developer"
+        keywordsWithinTitles:
+          type: array
+          description: Keywords to include in job titles
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+                example: "React"
+              value:
+                type: string
+                example: "react"
+        wordsExcludedWithinTitles:
+          type: array
+          description: Keywords to exclude from job titles
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+                example: "Intern"
+              value:
+                type: string
+                example: "intern"
+        country:
+          type: object
+          description: Selected country
+          properties:
+            label:
+              type: string
+              example: "Nigeria"
+            value:
+              type: string
+              example: "NG"
+        statesInclude:
+          type: array
+          description: States to include
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+                example: "Lagos"
+              value:
+                type: string
+                example: "LA"
+        statesExclude:
+          type: array
+          description: States to exclude
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+                example: "Kano"
+              value:
+                type: string
+                example: "KN"
+        citiesInclude:
+          type: array
+          description: Cities to include
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+                example: "Ikeja"
+              value:
+                type: string
+                example: "IK"
+        citiesExclude:
+          type: array
+          description: Cities to exclude
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+                example: "Surulere"
+              value:
+                type: string
+                example: "SU"
+        
+        # Step 02 fields
+        jobTypes:
+          type: array
+          description: Job types to include
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+                example: "Full-time"
+              value:
+                type: string
+                example: "full-time"
+        minSalary:
+          type: object
+          description: Minimum salary
+          properties:
+            label:
+              type: string
+              example: "$50,000"
+            value:
+              type: number
+              example: 50000
+        maxSalary:
+          type: object
+          description: Maximum salary
+          properties:
+            label:
+              type: string
+              example: "$100,000"
+            value:
+              type: number
+              example: 100000
+        classificationsInclude:
+          type: array
+          description: Classifications to include
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                example: "123"
+              name:
+                type: string
+                example: "Engineering"
+        classificationsExclude:
+          type: array
+          description: Classifications to exclude
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                example: "456"
+              name:
+                type: string
+                example: "Sales"
+        industriesInclude:
+          type: array
+          description: Industries to include
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                example: "tech"
+              name:
+                type: string
+                example: "Technology"
+        industriesExclude:
+          type: array
+          description: Industries to exclude
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                example: "retail"
+              name:
+                type: string
+                example: "Retail"
+        advertisersInclude:
+          type: array
+          description: Advertisers to include
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+                example: "Tech Company"
+              value:
+                type: string
+                example: "tech-company"
+        advertisersExclude:
+          type: array
+          description: Advertisers to exclude
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+                example: "Retail Company"
+              value:
+                type: string
+                example: "retail-company"
+        
+        # Step 03 fields
+        workingRight:
+          type: array
+          description: Working rights
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+                example: "Full-time"
+              value:
+                type: string
+                example: "full-time"
+        
+        # Step 04 fields
+        body:
+          type: array
+          description: Body keywords
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+                example: "Remote"
+              value:
+                type: string
+                example: "remote"
+        bodyExcluded:
+          type: array
+          description: Body keywords to exclude
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+                example: "On-site"
+              value:
+                type: string
+                example: "onsite"
+        coverletterIncluded:
+          type: boolean
+          description: Whether cover letter is included
+          example: true
+        roleKeywordExclusive:
+          type: boolean
+          description: Whether role keywords are exclusive
+          example: false
+        additionalComments:
+          type: string
+          description: Additional comments
+          example: "Looking for remote opportunities"
+        aggregators:
+          type: array
+          description: Aggregator links
+          items:
+            type: object
+            properties:
+              aggregatorId:
+                type: integer
+                example: 1
+              username:
+                type: string
+                example: "user123"
+              password:
+                type: string
+                example: "password123"
+              isVerified:
+                type: boolean
+                example: true

@@ -1,0 +1,265 @@
+/v1/auth/register:
+  post:
+    tags:
+      - Authentication
+    summary: Register a new user
+    description: Creates a new user account and sends an OTP for verification
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - firstName
+              - lastName
+              - email
+              - password
+              - confirmPassword
+              - role
+              - gender
+              - voiceNumber
+              - whatsappNumber
+              - country
+              - currentCityOfResidence
+              - agreeToTerms
+            properties:
+              firstName:
+                type: string
+                example: John
+              lastName:
+                type: string
+                example: Doe
+              email:
+                type: string
+                format: email
+                example: john.doe@example.com
+              password:
+                type: string
+                format: password
+                example: SecurePass123!
+              confirmPassword:
+                type: string
+                format: password
+                example: SecurePass123!
+              role:
+                type: string
+                enum:
+                  - guest
+                  - partner
+                  - test
+                example: guest
+              gender:
+                type: string
+                enum:
+                  - Male
+                  - Female
+                  - Prefer Not to Say
+                example: Male
+              voiceNumber:
+                type: string
+                example: "+1234567890"
+              whatsappNumber:
+                type: string
+                example: "+1234567890"
+              country:
+                type: string
+                example: Nigeria
+              currentCityOfResidence:
+                type: string
+                example: Lagos
+              agreeToTerms:
+                type: boolean
+                example: true
+    responses:
+      "201":
+        description: User registered successfully
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+      "400":
+        description: Bad request
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+      "409":
+        description: Email already exists
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+
+/v1/auth/verify-otp:
+  post:
+    tags:
+      - Authentication
+    summary: Verify email with OTP
+    description: Verifies user email using OTP
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - otp
+            properties:
+              otp:
+                type: string
+                example: "123456"
+              sessionId:
+                type: string
+    responses:
+      "200":
+        description: Email verified successfully
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+      "400":
+        description: Invalid OTP
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+
+/v1/auth/resend-otp:
+  post:
+    tags:
+      - Authentication
+    summary: Resend OTP
+    description: Sends a new OTP to user email
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - email
+              - type
+            properties:
+              email:
+                type: string
+                format: email
+                example: john.doe@example.com
+              type:
+                type: string
+                enum:
+                  - verification
+                  - reset_password
+                  - login
+                example: verification
+              sessionId:
+                type: string
+    responses:
+      "200":
+        description: OTP sent successfully
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+      "400":
+        description: Bad request
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+
+/v1/auth/login:
+  post:
+    tags:
+      - Authentication
+    summary: User login
+    description: Authenticates user with email and password
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - email
+              - password
+            properties:
+              email:
+                type: string
+                format: email
+                example: john.doe@example.com
+              password:
+                type: string
+                format: password
+                example: SecurePass123!
+    responses:
+      "200":
+        description: Login successful
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+      "400":
+        description: Invalid credentials
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+
+/v1/auth/validate:
+  get:
+    tags:
+      - Authentication
+    summary: Validate session
+    description: Validates current user session
+    security:
+      - bearerAuth: []
+      - cookieAuth: []
+    responses:
+      "200":
+        description: Session validation result
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                message:
+                  type: string
+                statusCode:
+                  type: integer
+                data:
+                  type: object
+                  properties:
+                    valid:
+                      type: boolean
+                    noToken:
+                      type: boolean
+                    id:
+                      type: string
+                    role:
+                      type: string
+
+/v1/auth/logout:
+  post:
+    tags:
+      - Authentication
+    summary: User logout
+    description: Logs out the current user
+    security:
+      - bearerAuth: []
+      - cookieAuth: []
+    responses:
+      "200":
+        description: Logout successful
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+      "401":
+        description: Unauthorized
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"

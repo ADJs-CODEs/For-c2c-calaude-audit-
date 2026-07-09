@@ -1,0 +1,712 @@
+# Application API Documentation
+
+components:
+  schemas:
+    ApplicationStatistics:
+      type: object
+      properties:
+        totalApplications:
+          type: integer
+          example: 1000000
+        successCount:
+          type: integer
+          example: 85000
+        failedCount:
+          type: integer
+          example: 10000
+        pendingCount:
+          type: integer
+          example: 5000
+        successRate:
+          type: number
+          example: 85.5
+        failureRate:
+          type: number
+          example: 10.5
+        countBySource:
+          type: object
+          additionalProperties:
+            type: integer
+        countByMode:
+          type: object
+          additionalProperties:
+            type: integer
+        countByCountry:
+          type: object
+          additionalProperties:
+            type: integer
+        countByStatus:
+          type: object
+          additionalProperties:
+            type: integer
+        lastCalculatedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    ApplicationSummaryResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: "Application statistics retrieved successfully"
+        statusCode:
+          type: integer
+          example: 200
+        data:
+          $ref: '#/components/schemas/ApplicationStatistics'
+
+    ClientSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: string
+        summaryType:
+          type: string
+          example: "by_client"
+        clientId:
+          type: integer
+          example: 123
+        totalApplications:
+          type: integer
+          example: 1500
+        successCount:
+          type: integer
+          example: 1200
+        failedCount:
+          type: integer
+          example: 200
+        pendingCount:
+          type: integer
+          example: 100
+        countBySource:
+          type: object
+          additionalProperties:
+            type: integer
+        countByMode:
+          type: object
+          additionalProperties:
+            type: integer
+        lastCalculatedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    AllClientSummariesResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: "All client summaries retrieved successfully"
+        statusCode:
+          type: integer
+          example: 200
+        data:
+          type: object
+          properties:
+            summaries:
+              type: array
+              items:
+                $ref: '#/components/schemas/ClientSummary'
+            count:
+              type: integer
+              example: 50
+
+paths:
+  # ============ CLIENT-SPECIFIC ENDPOINTS ============
+
+  /v1/applications/my-applications:
+    get:
+      tags:
+        - Application
+      summary: Get authenticated user's applications
+      description: |
+        Retrieves all applications belonging to the currently authenticated user
+        as a flat paginated list, ordered by creation date descending.
+
+        Only non-deleted applications (`isDeleted: false`) are returned.
+
+        **Authentication Required:** A valid access token must be provided.
+      operationId: getMyApplications
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: page
+          in: query
+          required: false
+          description: Page number (defaults to 1)
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          description: Number of results per page (defaults to 20, max 100)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+            example: 20
+        - name: status
+          in: query
+          required: false
+          description: Filter by application status (e.g. Successful, Failed)
+          schema:
+            type: string
+            example: "Successful"
+        - name: category
+          in: query
+          required: false
+          description: Filter by environment category (All, External, Internal)
+          schema:
+            type: string
+            default: All
+            example: "External"
+        - name: aggregator
+          in: query
+          required: false
+          description: Filter by job site / aggregator (case-insensitive match against Internal_Jobsite)
+          schema:
+            type: string
+            example: "Jora"
+      responses:
+        '200':
+          description: Applications retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Applications retrieved successfully"
+                  statusCode:
+                    type: integer
+                    example: 200
+                  data:
+                    type: object
+                    properties:
+                      applications:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              format: uuid
+                              example: "d290f1ee-6c54-4b01-90e6-d701748f0851"
+                            Client:
+                              type: string
+                              example: "Acme Corp"
+                            Job_Title:
+                              type: string
+                              example: "Software Engineer"
+                            Status:
+                              type: string
+                              example: "Commenced"
+                            Location:
+                              type: string
+                              example: "Sydney, NSW"
+                            Application_Source:
+                              type: string
+                              example: "Seek"
+                            Application_Mode:
+                              type: string
+                              example: "Unattended"
+                            createdAt:
+                              type: string
+                              format: date-time
+                            updatedAt:
+                              type: string
+                              format: date-time
+                      totalCount:
+                        type: integer
+                        description: Total number of applications (all pages)
+                        example: 42
+                      page:
+                        type: integer
+                        description: Current page number
+                        example: 1
+                      limit:
+                        type: integer
+                        description: Results per page
+                        example: 20
+                      totalPages:
+                        type: integer
+                        description: Total number of pages
+                        example: 3
+              example:
+                success: true
+                message: "Applications retrieved successfully"
+                statusCode: 200
+                data:
+                  applications:
+                    - id: "d290f1ee-6c54-4b01-90e6-d701748f0851"
+                      Client: "Acme Corp"
+                      Job_Title: "Software Engineer"
+                      Status: "Commenced"
+                      Location: "Sydney, NSW"
+                      Application_Source: "Seek"
+                      Application_Mode: "Unattended"
+                      createdAt: "2024-03-10T08:00:00Z"
+                      updatedAt: "2024-03-10T08:00:00Z"
+                    - id: "a1b2c3d4-1234-5678-abcd-ef0123456789"
+                      Client: "Beta Ltd"
+                      Job_Title: "DevOps Engineer"
+                      Status: "Pending"
+                      Location: "Melbourne, VIC"
+                      Application_Source: "Indeed"
+                      Application_Mode: "Attended"
+                      createdAt: "2024-03-09T12:00:00Z"
+                      updatedAt: "2024-03-09T12:00:00Z"
+                  totalCount: 42
+                  page: 1
+                  limit: 20
+                  totalPages: 3
+        '401':
+          description: Unauthorized - User not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "User not authenticated"
+                statusCode: 401
+
+  /v1/applications/summary/my-stats:
+    get:
+      tags:
+        - Application
+      summary: Get authenticated user's application statistics
+      description: |
+        Retrieves pre-calculated application statistics for the currently authenticated user (client).
+        This endpoint provides instant access to cached counts for the user's own applications.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: getMyApplicationSummary
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: User's application statistics retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationSummaryResponse'
+              example:
+                success: true
+                message: "Your application statistics retrieved successfully"
+                statusCode: 200
+                data:
+                  totalApplications: 1500
+                  successCount: 1200
+                  failedCount: 200
+                  pendingCount: 100
+                  successRate: 80.0
+                  failureRate: 13.3
+                  countBySource:
+                    Generic: 800
+                    Seek: 400
+                    Indeed: 300
+                  countByMode:
+                    Attended: 600
+                    Unattended: 900
+                  countByCountry: {}
+                  countByStatus: {}
+                  lastCalculatedAt: "2024-01-15T10:30:00Z"
+        '401':
+          description: Unauthorized - User not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "User not authenticated"
+                statusCode: 401
+
+  # ============ ADMIN ENDPOINTS ============
+
+  /v1/applications/summary:
+    get:
+      tags:
+        - Application
+      summary: Get global application statistics (Admin)
+      description: |
+        Retrieves pre-calculated global application statistics including total, success, and failed counts
+        across ALL clients. This endpoint provides instant access to cached counts without querying millions of records.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        **Admin Access:** Typically used by administrators to view system-wide statistics.
+      operationId: getApplicationSummary
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Global application statistics retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationSummaryResponse'
+              example:
+                success: true
+                message: "Global application statistics retrieved successfully"
+                statusCode: 200
+                data:
+                  totalApplications: 1000000
+                  successCount: 850000
+                  failedCount: 100000
+                  pendingCount: 50000
+                  successRate: 85.0
+                  failureRate: 10.0
+                  countBySource:
+                    Generic: 500000
+                    Seek: 300000
+                    Indeed: 200000
+                  countByMode:
+                    Attended: 400000
+                    Unattended: 600000
+                  countByCountry: {}
+                  countByStatus: {}
+                  lastCalculatedAt: "2024-01-15T10:30:00Z"
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags:
+        - Application
+      summary: Initialize application summary
+      description: |
+        Creates or retrieves the global application summary record.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: createApplicationSummary
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Application summary initialized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationSummaryResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags:
+        - Application
+      summary: Reset all application statistics to zero
+      description: |
+        Resets all global application statistics counts to zero.
+        Use with caution as this will clear all pre-calculated counts.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        **Admin Access Required:** This endpoint requires admin privileges.
+      operationId: resetApplicationSummary
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Statistics reset successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  statusCode:
+                    type: integer
+              example:
+                success: true
+                message: "All counts reset to zero"
+                statusCode: 200
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden - Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/applications/summary/clients:
+    get:
+      tags:
+        - Application
+      summary: Get all client summaries (Admin)
+      description: |
+        Retrieves application statistics summaries for all clients.
+        Returns a list of all client-specific summaries sorted by total applications descending.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        **Admin Access Required:** This endpoint requires admin privileges.
+      operationId: getAllClientSummaries
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: All client summaries retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AllClientSummariesResponse'
+              example:
+                success: true
+                message: "All client summaries retrieved successfully"
+                statusCode: 200
+                data:
+                  summaries:
+                    - id: "string-1"
+                      summaryType: "by_client"
+                      clientId: 123
+                      totalApplications: 5000
+                      successCount: 4000
+                      failedCount: 500
+                      pendingCount: 500
+                      lastCalculatedAt: "2024-01-15T10:30:00Z"
+                    - id: "string-2"
+                      summaryType: "by_client"
+                      clientId: 456
+                      totalApplications: 3000
+                      successCount: 2500
+                      failedCount: 300
+                      pendingCount: 200
+                      lastCalculatedAt: "2024-01-15T10:30:00Z"
+                  count: 2
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden - Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/applications/summary/client/{clientId}:
+    get:
+      tags:
+        - Application
+      summary: Get specific client's application statistics (Admin)
+      description: |
+        Retrieves pre-calculated application statistics for a specific client by their ID.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        **Admin Access Required:** This endpoint requires admin privileges.
+      operationId: getClientSummary
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          description: The unique identifier of the client
+          schema:
+            type: integer
+            example: 123
+      responses:
+        '200':
+          description: Client application statistics retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationSummaryResponse'
+              example:
+                success: true
+                message: "Client application statistics retrieved successfully"
+                statusCode: 200
+                data:
+                  totalApplications: 1500
+                  successCount: 1200
+                  failedCount: 200
+                  pendingCount: 100
+                  successRate: 80.0
+                  failureRate: 13.3
+                  countBySource:
+                    Generic: 800
+                    Seek: 400
+                    Indeed: 300
+                  countByMode:
+                    Attended: 600
+                    Unattended: 900
+                  countByCountry: {}
+                  countByStatus: {}
+                  lastCalculatedAt: "2024-01-15T10:30:00Z"
+        '400':
+          description: Bad Request - Client ID is required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Client ID is required"
+                statusCode: 400
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden - Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/applications/summary/recalculate:
+    post:
+      tags:
+        - Application
+      summary: Recalculate global application statistics (Admin)
+      description: |
+        Recalculates all global application statistics from the database.
+        This is an expensive operation and should be used sparingly, typically for:
+        - Initial setup
+        - Data recovery after corruption
+        - Periodic validation
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        **Admin Access Required:** This endpoint requires admin privileges.
+      operationId: recalculateApplicationSummary
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Statistics recalculated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationSummaryResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden - Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/applications/summary/client/{clientId}/recalculate:
+    post:
+      tags:
+        - Application
+      summary: Recalculate client-specific statistics (Admin)
+      description: |
+        Recalculates application statistics for a specific client from the database.
+        This is useful when client data needs to be synchronized or validated.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        **Admin Access Required:** This endpoint requires admin privileges.
+      operationId: recalculateClientSummary
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          description: The unique identifier of the client
+          schema:
+            type: integer
+            example: 123
+      responses:
+        '200':
+          description: Client statistics recalculated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationSummaryResponse'
+              example:
+                success: true
+                message: "Client statistics recalculated successfully"
+                statusCode: 200
+                data:
+                  totalApplications: 1500
+                  successCount: 1200
+                  failedCount: 200
+                  pendingCount: 100
+                  successRate: 80.0
+                  failureRate: 13.3
+                  countBySource:
+                    Generic: 800
+                    Seek: 400
+                    Indeed: 300
+                  countByMode:
+                    Attended: 600
+                    Unattended: 900
+                  countByCountry: {}
+                  countByStatus: {}
+                  lastCalculatedAt: "2024-01-15T10:30:00Z"
+        '400':
+          description: Bad Request - Client ID is required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Client ID is required"
+                statusCode: 400
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden - Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'

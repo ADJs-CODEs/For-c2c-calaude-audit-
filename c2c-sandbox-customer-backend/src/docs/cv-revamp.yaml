@@ -1,0 +1,175 @@
+# OpenAPI specification for CV Revamp feature
+
+paths:
+  /v1/cv-revamp:
+    post:
+      tags:
+        - CV Revamp
+      summary: Submit CV for revamp processing
+      description: Submit a CV document to be processed and revamped. Use ?useDefault=true to automatically use the user's default CV.
+      parameters:
+        - in: query
+          name: useDefault
+          schema:
+            type: boolean
+          description: When true, automatically fetch and use user's default CV document
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                cvId:
+                  type: string
+                  description: CV document ID (not required when useDefault=true)
+      responses:
+        200:
+          description: Document submitted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Document submitted for revamp successfully"
+                  data:
+                    type: object
+                    properties:
+                      cvId:
+                        type: string
+        400:
+          description: Bad request
+        401:
+          description: Unauthorized
+        404:
+          description: Default CV not found
+        503:
+          description: Background service unavailable
+        504:
+          description: Background service timeout
+      security:
+        - bearerAuth: []
+    get:
+      tags:
+        - CV Revamp
+      summary: Get user's revamped documents
+      description: Retrieve all revamped CV documents for the authenticated user
+      parameters:
+        - in: query
+          name: docId
+          schema:
+            type: string
+          description: Filter by source document ID
+        - in: query
+          name: create
+          schema:
+            type: boolean
+          description: When true and cvId is provided, submit for revamp immediately
+        - in: query
+          name: cvId
+          schema:
+            type: string
+          description: CV ID to submit for revamp (when create=true)
+      responses:
+        200:
+          description: List of revamped documents
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/RevampedCv'
+      security:
+        - bearerAuth: []
+    patch:
+      tags:
+        - CV Revamp
+      summary: Update document status
+      description: Approve or decline a revamped document
+      parameters:
+        - in: query
+          name: docId
+          required: true
+          schema:
+            type: string
+          description: Revamped document ID
+        - in: query
+          name: action
+          required: true
+          schema:
+            type: string
+            enum: [pending, approved, declined]
+          description: Status action to apply
+      responses:
+        200:
+          description: Document status updated
+        400:
+          description: Invalid action
+        404:
+          description: Document not found
+      security:
+        - bearerAuth: []
+    delete:
+      tags:
+        - CV Revamp
+      summary: Delete revamped document
+      description: Remove a revamped CV document
+      parameters:
+        - in: query
+          name: docId
+          required: true
+          schema:
+            type: string
+          description: Revamped document ID
+      responses:
+        200:
+          description: Document deleted successfully
+        404:
+          description: Document not found
+      security:
+        - bearerAuth: []
+components:
+  schemas:
+    RevampedCv:
+      type: object
+      properties:
+        id:
+          type: string
+          format: string
+        sourceFile:
+          type: string
+          format: string
+        userId:
+          type: string
+          format: string
+        fullName:
+          type: string
+        url:
+          type: string
+        status:
+          type: string
+          enum: [pending, approved, declined]
+        fileName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

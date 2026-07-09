@@ -1,0 +1,221 @@
+# Missing Info Request API Documentation
+
+components:
+  schemas:
+    MissingInfoConfig:
+      type: object
+      properties:
+        label:
+          type: string
+          example: "Date of Birth"
+        profileField:
+          type: string
+          example: "dateOfBirth"
+        inputType:
+          type: string
+          enum: [text, date, select]
+          example: "date"
+        options:
+          type: array
+          items:
+            type: string
+          description: Only present when inputType is "select"
+          example: ["He/Him", "She/Her", "They/Them"]
+
+    MissingInfoRequestDetail:
+      type: object
+      properties:
+        requestId:
+          type: string
+          format: uuid
+          example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        missingInfoType:
+          type: string
+          enum:
+            - Date_of_birth
+            - your_address
+            - preferred_personal_pronouns
+            - referral_information
+          example: "Date_of_birth"
+        missingInfoUrl:
+          type: string
+          example: "https://app.cvtocareer.com/missing-info/a1b2c3d4"
+        requestedAt:
+          type: string
+          format: date-time
+          example: "2026-05-15T10:00:00.000Z"
+        requestedById:
+          type: string
+          description: ID of the staff member who raised the request
+          example: "20260515001"
+        config:
+          $ref: '#/components/schemas/MissingInfoConfig'
+        client:
+          type: object
+          properties:
+            name:
+              type: string
+              example: "Temidayo Client Account"
+            email:
+              type: string
+              format: email
+              example: "client@cvtocareer.com"
+
+paths:
+  /v1/missing-info-requests/{requestId}:
+    get:
+      summary: Get a missing info request
+      description: >
+        Returns the details of a specific missing info request.
+        Only the target user (the client the request was raised for) can access it.
+      tags:
+        - Missing Info Requests
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: requestId
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: UUID of the missing info request
+          example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+      responses:
+        '200':
+          description: Missing info request retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Missing info request retrieved successfully"
+                  statusCode:
+                    type: integer
+                    example: 200
+                  data:
+                    $ref: '#/components/schemas/MissingInfoRequestDetail'
+        '401':
+          description: Unauthorized — missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden — authenticated user is not the target of this request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Request not found or invalid missing info type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    patch:
+      summary: Submit missing information
+      description: >
+        Submits the value for the requested missing info field.
+        Updates the authenticated user's primary profile and fires Slack + email notifications
+        to both the admin team and the client. Only the target user can submit.
+      tags:
+        - Missing Info Requests
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: requestId
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: UUID of the missing info request
+          example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - value
+              properties:
+                value:
+                  oneOf:
+                    - type: string
+                    - type: array
+                      items: {}
+                  description: >
+                    The value to store. Strings are stored as-is.
+                    Arrays/objects are JSON-stringified before saving.
+                  example: "1990-04-22"
+            examples:
+              date_of_birth:
+                summary: Submitting date of birth
+                value:
+                  value: "1990-04-22"
+              address:
+                summary: Submitting an address
+                value:
+                  value: "123 Main St, Sydney NSW 2000"
+              pronouns:
+                summary: Submitting pronouns (select)
+                value:
+                  value: "She/Her"
+              referral:
+                summary: Submitting referral information
+                value:
+                  value: "John Smith, john@example.com, +61412345678, ACME Corp, 1 Business Rd"
+      responses:
+        '200':
+          description: Profile updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Profile updated successfully"
+                  statusCode:
+                    type: integer
+                    example: 200
+                  data:
+                    nullable: true
+                    example: null
+        '400':
+          description: Missing value in body or invalid missing info type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized — missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden — authenticated user is not the target of this request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Request not found or primary profile not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'

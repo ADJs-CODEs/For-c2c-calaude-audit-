@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Deployment Successful</title>
+  </head>
+  <body
+    style="
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f5;
+      padding: 40px;
+      color: #333;
+      margin: 0;
+      line-height: 1.6;
+    "
+  >
+    <div
+      style="
+        max-width: 600px;
+        margin: 0 auto;
+        background: #fff;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      "
+    >
+      <!-- Header -->
+      <div
+        style="
+          background-color: #008ed3;
+          padding: 28px 32px;
+          text-align: center;
+        "
+      >
+        <!-- Logo container with white background -->
+        <div
+          style="
+            background-color: #ffffff;
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+          "
+        >
+          <img
+            src="https://firebasestorage.googleapis.com/v0/b/cvtocareer-394713.appspot.com/o/laigusbucket%2FC2C.png?alt=media&token=2c05d23e-1974-4a83-8143-99c1b6b96801"
+            alt="CVtoCAREER Logo"
+            style="display: block; width: 149px; height: 32px"
+          />
+        </div>
+        <h1 style="margin: 0; color: #fff; font-size: 22px">
+          ✅ Deployment Successful
+        </h1>
+        <p style="margin: 6px 0 0; color: #e0f2fe; font-size: 14px">
+          <%= appName %> is live
+        </p>
+      </div>
+
+      <!-- Body -->
+      <div style="padding: 28px 32px">
+        <!-- Details Box -->
+        <div
+          style="
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+          "
+        >
+          <div
+            style="
+              margin-bottom: 12px;
+              padding-bottom: 8px;
+              border-bottom: 1px solid #e5e7eb;
+            "
+          >
+            <span
+              style="
+                font-weight: bold;
+                color: #555;
+                display: inline-block;
+                width: 100px;
+              "
+              >Service:</span
+            >
+            <span style="color: #333"><strong><%= appName %></strong></span>
+          </div>
+          <div
+            style="
+              margin-bottom: 12px;
+              padding-bottom: 8px;
+              border-bottom: 1px solid #e5e7eb;
+            "
+          >
+            <span
+              style="
+                font-weight: bold;
+                color: #555;
+                display: inline-block;
+                width: 100px;
+              "
+              >Environment:</span
+            >
+            <span style="color: #333">
+              <span
+                style="
+                  background-color: #d4edda;
+                  color: #0f7e4f;
+                  padding: 2px 10px;
+                  border-radius: 20px;
+                  font-size: 12px;
+                  font-weight: bold;
+                "
+                ><%= environment %></span
+              >
+            </span>
+          </div>
+          <div
+            style="
+              margin-bottom: 12px;
+              padding-bottom: 8px;
+              border-bottom: 1px solid #e5e7eb;
+            "
+          >
+            <span
+              style="
+                font-weight: bold;
+                color: #555;
+                display: inline-block;
+                width: 100px;
+              "
+              >Commit:</span
+            >
+            <span style="color: #333">
+              <code
+                style="
+                  background: #f4f4f5;
+                  padding: 2px 6px;
+                  border-radius: 4px;
+                  font-size: 12px;
+                "
+                ><%= commitSha.slice(0, 7) %></code
+              >
+              <span style="margin-left: 8px"><%= commitMessage %></span>
+            </span>
+          </div>
+          <div
+            style="
+              margin-bottom: 12px;
+              padding-bottom: 8px;
+              border-bottom: 1px solid #e5e7eb;
+            "
+          >
+            <span
+              style="
+                font-weight: bold;
+                color: #555;
+                display: inline-block;
+                width: 100px;
+              "
+              >Deployed by:</span
+            >
+            <span style="color: #333"><%= deployedBy %></span>
+          </div>
+          <div
+            style="
+              margin-bottom: 12px;
+              padding-bottom: 8px;
+              border-bottom: 1px solid #e5e7eb;
+            "
+          >
+            <span
+              style="
+                font-weight: bold;
+                color: #555;
+                display: inline-block;
+                width: 100px;
+              "
+              >Duration:</span
+            >
+            <span style="color: #333"><%= duration %></span>
+          </div>
+          <div style="margin-bottom: 0; padding-bottom: 0">
+            <span
+              style="
+                font-weight: bold;
+                color: #555;
+                display: inline-block;
+                width: 100px;
+              "
+              >Timestamp:</span
+            >
+            <span style="color: #333"><%= timestamp %></span>
+          </div>
+        </div>
+
+        <!-- CTA Buttons -->
+        <div style="margin-top: 0; text-align: center">
+          <a
+            href="<%= deploymentUrl %>"
+            style="
+              display: inline-block;
+              padding: 10px 24px;
+              background-color: #008ed3;
+              color: #fff;
+              text-decoration: none;
+              border-radius: 6px;
+              font-size: 14px;
+              font-weight: bold;
+              margin-right: 12px;
+            "
+            >View Deployment</a
+          >
+          <a
+            href="<%= logsUrl %>"
+            style="
+              display: inline-block;
+              padding: 10px 24px;
+              background-color: #f4f4f5;
+              color: #374151;
+              text-decoration: none;
+              border-radius: 6px;
+              font-size: 14px;
+              font-weight: bold;
+            "
+            >View Logs</a
+          >
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div
+        style="
+          padding: 16px 32px;
+          background-color: #f9fafb;
+          border-top: 1px solid #e5e7eb;
+          text-align: center;
+        "
+      >
+        <p style="margin: 0; font-size: 12px; color: #9ca3af">
+          Sent by your deployment pipeline · <%= currentYear %>
+        </p>
+      </div>
+    </div>
+  </body>
+</html>
+

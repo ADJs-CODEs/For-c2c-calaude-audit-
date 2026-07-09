@@ -1,0 +1,2609 @@
+# Upload API Documentation
+
+components:
+  schemas:
+    GenerateKeywordsRequest:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+          description: Upload document ID
+          example: "5f9b3c7d2e4a1f0017b8c9d2"
+        keywords:
+          type: boolean
+          description: Set to true to generate keywords
+          example: true
+        roleTitles:
+          type: boolean
+          description: Set to true to generate role titles
+          example: false
+        increment:
+          type: boolean
+          description: Add to existing values instead of replacing
+          example: false
+        existing:
+          type: string
+          description: Existing content to refine (optional)
+
+    UpdateKeywordsRequest:
+      type: object
+      required:
+        - clientId
+      properties:
+        clientId:
+          type: string
+          description: User ID to update
+          example: "5f9b3c7d2e4a1f0017b8c9d2"
+        approvedJobs:
+          type: array
+          description: List of approved keywords/roles
+          items:
+            type: string
+          example: ["Software Engineer", "Full Stack Developer"]
+        declinedJobs:
+          type: array
+          description: List of declined keywords/roles
+          items:
+            type: string
+          example: ["Junior Developer", "Intern"]
+
+    DocumentFile:
+      type: object
+      properties:
+        url:
+          type: string
+          description: URL of the document
+          example: "https://example.com/resume.pdf"
+        publicId:
+          type: string
+          description: Public ID of the document
+          example: "resume_123"
+        name:
+          type: string
+          description: Original file name
+          example: "My Resume.pdf"
+        size:
+          type: integer
+          description: File size in bytes
+          example: 102400
+        mimeType:
+          type: string
+          description: MIME type of the file
+          example: "application/pdf"
+
+    WorkExperience:
+      type: object
+      properties:
+        jobTitle:
+          type: string
+          example: "Software Engineer"
+        organization:
+          type: string
+          example: "Tech Company"
+        dates:
+          type: string
+          example: "2020 - Present"
+        description:
+          type: string
+          example: "Full-stack development"
+
+    Education:
+      type: object
+      properties:
+        degree:
+          type: string
+          example: "Bachelor of Science"
+        organization:
+          type: string
+          example: "University of Technology"
+        description:
+          type: string
+          example: "Computer Science"
+        dates:
+          type: string
+          example: "2016 - 2020"
+
+    CertificationLicense:
+      type: object
+      properties:
+        name:
+          type: string
+          example: "AWS Certified Developer"
+        organization:
+          type: string
+          example: "Amazon Web Services"
+        dates:
+          type: string
+          example: "2023"
+        description:
+          type: string
+          example: "Associate level certification"
+
+    ProfessionalAssociation:
+      type: object
+      properties:
+        name:
+          type: string
+          example: "IEEE Member"
+        organization:
+          type: string
+          example: "IEEE"
+        dates:
+          type: string
+          example: "2021 - Present"
+        description:
+          type: string
+          example: "Professional membership"
+
+    CvDataPoints:
+      type: object
+      properties:
+        cvType:
+          type: string
+          enum: [native, refined, extracted, default]
+          description: Type of CV data
+        contactInformation:
+          type: string
+          description: Contact information
+        professionalSummary:
+          type: string
+          description: Professional summary
+        workExperience:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkExperience'
+        education:
+          type: array
+          items:
+            $ref: '#/components/schemas/Education'
+        skills:
+          type: array
+          items:
+            type: string
+          example: ["JavaScript", "TypeScript", "Node.js"]
+        achievements:
+          type: array
+          items:
+            type: string
+        certificationsLicenses:
+          type: array
+          items:
+            $ref: '#/components/schemas/CertificationLicense'
+        relevantProjects:
+          type: array
+          items:
+            type: string
+        languages:
+          type: array
+          items:
+            type: string
+          example: ["English", "Spanish"]
+        professionalAssociationsVolunteerWork:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProfessionalAssociation'
+
+    Upload:
+      type: object
+      properties:
+        id:
+          type: string
+          format: string
+          description: Unique identifier for the upload
+        userId:
+          type: string
+          format: string
+          description: ID of the user who uploaded the document
+        type:
+          type: string
+          enum: [resume, coverletter, certificate, otherDocs]
+          description: Type of document
+        status:
+          type: string
+          enum: [Pending, Revised, Accepted, Rejected]
+          description: Status of the document
+        document:
+          $ref: '#/components/schemas/DocumentFile'
+        isDeleted:
+          type: boolean
+          description: Whether the document is deleted
+        source:
+          type: string
+          enum: [client, admin]
+          description: Source of the upload
+        cvDataPoints:
+          $ref: '#/components/schemas/CvDataPoints'
+        cvJobTitles:
+          type: array
+          items:
+            type: string
+          description: Array of job titles extracted from CV
+        keywords:
+          type: array
+          items:
+            type: string
+          description: Array of keywords extracted from document
+        createdAt:
+          type: string
+          format: date-time
+          description: Creation timestamp
+        updatedAt:
+          type: string
+          format: date-time
+          description: Last update timestamp
+
+    Base64Document:
+      type: object
+      properties:
+        base64:
+          type: string
+          description: Base64 encoded file data (can also use 'data' field)
+          example: "data:application/pdf;base64,JVBERi0xLjQKJ..."
+        data:
+          type: string
+          description: Alternative field for base64 encoded data
+          example: "data:application/pdf;base64,JVBERi0xLjQKJ..."
+        name:
+          type: string
+          description: Original file name
+          example: "My Resume.pdf"
+        url:
+          type: string
+          description: URL of the document (if already hosted)
+          example: "https://example.com/resume.pdf"
+        publicId:
+          type: string
+          description: Public ID of the document
+          example: "resume_123"
+        size:
+          type: integer
+          description: File size in bytes
+          example: 102400
+        mimeType:
+          type: string
+          description: MIME type of the file
+          example: "application/pdf"
+
+    CreateUploadRequest:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [resume, coverletter, certificate, otherDocs]
+          description: Type of document (optional if documents array is provided)
+        document:
+          $ref: '#/components/schemas/Base64Document'
+        documents:
+          type: array
+          description: Array of documents for multiple uploads (each can have its own type)
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+                enum: [resume, coverletter, certificate, otherDocs]
+                description: Type of this specific document
+              document:
+                $ref: '#/components/schemas/Base64Document'
+        default:
+          type: string
+          description: Set as default CV (only for resume type)
+        cvDataPoints:
+          $ref: '#/components/schemas/CvDataPoints'
+        cvJobTitles:
+          type: array
+          items:
+            type: string
+        keywords:
+          type: array
+          items:
+            type: string
+
+    MultipartUploadRequest:
+      type: object
+      properties:
+        file:
+          type: array
+          items:
+            type: string
+            format: binary
+          description: File(s) to upload (can be single 'file' or multiple 'files')
+        files:
+          type: array
+          items:
+            type: string
+            format: binary
+          description: Alternative field name for multiple files
+        type:
+          oneOf:
+            - type: string
+              enum: [resume, coverletter, certificate, otherDocs]
+            - type: array
+              items:
+                type: string
+                enum: [resume, coverletter, certificate, otherDocs]
+          description: Type of document(s) - single value or array matching files
+        default:
+          type: string
+          description: Set as default CV (only for resume type)
+
+    UpdateUploadRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+          description: File to replace the existing document
+        files:
+          type: array
+          items:
+            type: string
+            format: binary
+          description: Alternative field name for file upload
+        type:
+          type: string
+          enum: [resume, coverletter, certificate, otherDocs]
+          description: Type of document
+
+    UploadResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: "Documents uploaded successfully"
+        statusCode:
+          type: integer
+          example: 201
+        data:
+          type: object
+          properties:
+            uploads:
+              type: array
+              items:
+                $ref: '#/components/schemas/Upload'
+
+    UploadListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: "Request Success"
+        statusCode:
+          type: integer
+          example: 200
+        data:
+          type: object
+          properties:
+            uploads:
+              type: array
+              items:
+                $ref: '#/components/schemas/Upload'
+            count:
+              type: integer
+              example: 5
+
+    UploadPaginatedResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: "Request Success"
+        statusCode:
+          type: integer
+          example: 200
+        data:
+          type: object
+          properties:
+            uploads:
+              type: array
+              items:
+                $ref: '#/components/schemas/Upload'
+            pagination:
+              type: object
+              properties:
+                total:
+                  type: integer
+                  example: 50
+                page:
+                  type: integer
+                  example: 1
+                totalPages:
+                  type: integer
+                  example: 5
+                limit:
+                  type: integer
+                  example: 10
+
+paths:
+  /v1/uploads:
+    post:
+      tags:
+        - Upload
+      summary: Upload documents
+      description: |
+        Upload one or more documents (resume, cover letter, certificates, etc.)
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        
+        **Content Types Supported:**
+        - `application/json` - For providing documents with URLs or base64 data
+        - `multipart/form-data` - For direct file uploads
+        
+        **JSON Request Options:**
+        1. Single document with URL: `{ "type": "resume", "document": { "url": "https://..." } }`
+        2. Single document with base64: `{ "type": "resume", "document": { "base64": "data:application/pdf;base64,...", "name": "file.pdf" } }`
+        3. Multiple documents: `{ "documents": [{ "type": "resume", "document": { "url": "https://..." } }] }`
+        
+        **Multipart Form Fields:**
+        - `file` or `files` - The file(s) to upload
+        - `type` - Document type (single value or array for multiple files)
+        - `default` - Set as default CV (optional)
+      operationId: createUploads
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUploadRequest'
+            examples:
+              singleWithUrl:
+                summary: Single document with URL
+                value:
+                  type: "resume"
+                  document:
+                    url: "https://example.com/resume.pdf"
+                    name: "My Resume.pdf"
+              singleWithBase64:
+                summary: Single document with base64 data
+                value:
+                  type: "resume"
+                  default: "true"
+                  document:
+                    base64: "data:application/pdf;base64,JVBERi0xLjQKJ..."
+                    name: "My Resume.pdf"
+              multipleDocuments:
+                summary: Multiple documents with different types
+                value:
+                  documents:
+                    - type: "resume"
+                      document:
+                        url: "https://example.com/resume.pdf"
+                        name: "Resume.pdf"
+                    - type: "coverletter"
+                      document:
+                        base64: "data:application/pdf;base64,JVBERi0xLjQKJ..."
+                        name: "Cover Letter.pdf"
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MultipartUploadRequest'
+            examples:
+              singleFile:
+                summary: Single file upload
+                value:
+                  file: "(binary)"
+                  type: "resume"
+              multipleFiles:
+                summary: Multiple files upload
+                value:
+                  files: ["(binary)", "(binary)"]
+                  type: ["resume", "coverletter"]
+                  default: "true"
+      responses:
+        '201':
+          description: Documents uploaded successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadResponse'
+              example:
+                success: true
+                message: "Documents uploaded successfully"
+                statusCode: 201
+                data:
+                  uploads:
+                    - id: "upload-string-123"
+                      userId: "user-string-123"
+                      type: "resume"
+                      status: "Pending"
+                      document:
+                        url: "https://storage.example.com/resume.pdf"
+                        publicId: "firebase-storage-id"
+                        name: "My Resume.pdf"
+                        size: 102400
+                        mimeType: "application/pdf"
+                      isDeleted: false
+                      source: "client"
+                      createdAt: "2024-01-15T10:30:00Z"
+                      updatedAt: "2024-01-15T10:30:00Z"
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missingDocument:
+                  summary: Missing document
+                  value:
+                    success: false
+                    message: "No document provided"
+                    statusCode: 400
+                invalidType:
+                  summary: Invalid document type
+                  value:
+                    success: false
+                    message: "Invalid document type. Valid types: resume, coverletter, certificate, otherDocs"
+                    statusCode: 400
+                noFiles:
+                  summary: No files uploaded
+                  value:
+                    success: false
+                    message: "No files uploaded"
+                    statusCode: 400
+                invalidContentType:
+                  summary: Invalid content type
+                  value:
+                    success: false
+                    message: "Content-Type must be application/json or multipart/form-data"
+                    statusCode: 400
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "User not authenticated"
+                statusCode: 401
+
+    get:
+      tags:
+        - Upload
+      summary: Get all uploads for authenticated user
+      description: |
+        Retrieves all documents uploaded by the authenticated user.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: getUserUploads
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Uploads retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadListResponse'
+              example:
+                success: true
+                message: "Request Success"
+                statusCode: 200
+                data:
+                  uploads:
+                    - id: "upload-string-123"
+                      userId: "user-string-123"
+                      type: "resume"
+                      status: "Pending"
+                      document:
+                        url: "https://example.com/resume.pdf"
+                        publicId: "resume_123"
+                        name: "My Resume.pdf"
+                        size: 102400
+                        mimeType: "application/pdf"
+                      isDeleted: false
+                      source: "client"
+                      createdAt: "2024-01-15T10:30:00Z"
+                      updatedAt: "2024-01-15T10:30:00Z"
+                  count: 1
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/uploads/status:
+    get:
+      tags:
+        - Upload
+      summary: Get upload status
+      description: |
+        Check if the user has uploaded any documents.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: getUploadStatus
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Upload status retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  statusCode:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      hasUploads:
+                        type: boolean
+              example:
+                success: true
+                message: "Request Success"
+                statusCode: 200
+                data:
+                  hasUploads: true
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/uploads/count:
+    get:
+      tags:
+        - Upload
+      summary: Count uploads by type
+      description: |
+        Get the count of uploads grouped by document type.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: countUploadsByType
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Upload counts retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  statusCode:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      counts:
+                        type: object
+                        properties:
+                          resume:
+                            type: integer
+                          coverletter:
+                            type: integer
+                          certificate:
+                            type: integer
+                          otherDocs:
+                            type: integer
+              example:
+                success: true
+                message: "Request Success"
+                statusCode: 200
+                data:
+                  counts:
+                    resume: 2
+                    coverletter: 1
+                    certificate: 3
+                    otherDocs: 0
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/uploads/all:
+    get:
+      tags:
+        - Upload
+      summary: Get all uploads with pagination (Admin)
+      description: |
+        Retrieves all uploads with pagination and filtering options.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: getAllUploads
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+          description: Page number
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 10
+          description: Number of items per page
+        - in: query
+          name: isdeleted
+          schema:
+            type: string
+          description: Filter by deleted status
+        - in: query
+          name: did
+          schema:
+            type: string
+          description: Filter by document ID
+        - in: query
+          name: check
+          schema:
+            type: string
+          description: Filter by check status
+        - in: query
+          name: restore
+          schema:
+            type: string
+          description: Filter by restore status
+        - in: query
+          name: default
+          schema:
+            type: string
+          description: Filter by default document flag
+      responses:
+        '200':
+          description: Uploads retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadPaginatedResponse'
+              example:
+                success: true
+                message: "Request Success"
+                statusCode: 200
+                data:
+                  uploads: []
+                  pagination:
+                    total: 50
+                    page: 1
+                    totalPages: 5
+                    limit: 10
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/uploads/bulk:
+    delete:
+      tags:
+        - Upload
+      summary: Delete multiple uploads
+      description: |
+        Move multiple documents to the recycle bin at once.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: deleteMultipleUploads
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - uploadIds
+              properties:
+                uploadIds:
+                  type: array
+                  items:
+                    type: string
+                  description: Array of upload IDs to delete
+            example:
+              uploadIds:
+                - "upload-string-1"
+                - "upload-string-2"
+      responses:
+        '200':
+          description: Documents moved to recycle bin
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  statusCode:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      deletedDocuments:
+                        type: array
+                        items:
+                          type: string
+                      count:
+                        type: integer
+              example:
+                success: true
+                message: "Documents moved to recycle bin"
+                statusCode: 200
+                data:
+                  deletedDocuments:
+                    - "My Resume.pdf"
+                    - "Cover Letter.pdf"
+                  count: 2
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/uploads/bulk/status:
+    patch:
+      tags:
+        - Upload
+      summary: Bulk update upload status
+      description: |
+        Update the status of multiple uploads at once.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: bulkUpdateStatus
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - uploadIds
+                - status
+              properties:
+                uploadIds:
+                  type: array
+                  items:
+                    type: string
+                  description: Array of upload IDs to update
+                status:
+                  type: string
+                  enum: [Pending, Revised, Accepted, Rejected]
+                  description: New status for all uploads
+            example:
+              uploadIds:
+                - "upload-string-1"
+                - "upload-string-2"
+              status: "Accepted"
+      responses:
+        '200':
+          description: Document statuses updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadListResponse'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/uploads/trash:
+    get:
+      tags:
+        - Upload
+      summary: Get deleted uploads (recycle bin)
+      description: |
+        Retrieve all documents in the recycle bin for the authenticated user.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: getDeletedUploads
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Deleted uploads retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  statusCode:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      deletedUploads:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Upload'
+                      count:
+                        type: integer
+              example:
+                success: true
+                message: "Request Success"
+                statusCode: 200
+                data:
+                  deletedUploads: []
+                  count: 0
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      tags:
+        - Upload
+      summary: Empty recycle bin
+      description: |
+        Permanently delete all documents in the recycle bin.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: emptyRecycleBin
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Recycle bin emptied successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  statusCode:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      deletedCount:
+                        type: integer
+              example:
+                success: true
+                message: "Recycle bin emptied successfully"
+                statusCode: 200
+                data:
+                  deletedCount: 3
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/uploads/trash/{id}:
+    get:
+      tags:
+        - Upload
+      summary: Get deleted upload by ID
+      description: |
+        Retrieve a specific deleted document from the recycle bin.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: getDeletedUploadById
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Upload ID
+      responses:
+        '200':
+          description: Deleted upload retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  statusCode:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      upload:
+                        $ref: '#/components/schemas/Upload'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Document not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Document not found in recycle bin"
+                statusCode: 404
+
+    delete:
+      tags:
+        - Upload
+      summary: Permanently delete a document
+      description: |
+        Permanently delete a document from the recycle bin.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: permanentDeleteUpload
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Upload ID
+      responses:
+        '200':
+          description: Document permanently deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+              example:
+                success: true
+                message: "Document permanently deleted"
+                statusCode: 200
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Document not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/uploads/trash/{id}/restore:
+    post:
+      tags:
+        - Upload
+      summary: Restore a deleted upload
+      description: |
+        Restore a document from the recycle bin back to active uploads.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: restoreUpload
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Upload ID to restore
+      responses:
+        '200':
+          description: Document restored successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  statusCode:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      upload:
+                        $ref: '#/components/schemas/Upload'
+              example:
+                success: true
+                message: "Document restored successfully"
+                statusCode: 200
+                data:
+                  upload:
+                    id: "upload-string-123"
+                    userId: "user-string-123"
+                    type: "resume"
+                    status: "Pending"
+                    document:
+                      url: "https://example.com/resume.pdf"
+                      publicId: "resume_123"
+                      name: "My Resume.pdf"
+                      size: 102400
+                      mimeType: "application/pdf"
+                    isDeleted: false
+                    source: "client"
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Document not found in recycle bin
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/uploads/{id}:
+    get:
+      tags:
+        - Upload
+      summary: Get upload by ID
+      description: |
+        Retrieve a specific document by its ID.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: getUploadById
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Upload ID
+      responses:
+        '200':
+          description: Upload retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  statusCode:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      upload:
+                        $ref: '#/components/schemas/Upload'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Document not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      tags:
+        - Upload
+      summary: Update an upload (replace file)
+      description: |
+        Replace an existing document with a new file.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        
+        **Note:** This endpoint only accepts `multipart/form-data` for file upload.
+        The old file will be deleted from storage and replaced with the new one.
+      operationId: updateUpload
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Upload ID
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UpdateUploadRequest'
+            examples:
+              replaceFile:
+                summary: Replace document file
+                value:
+                  file: "(binary)"
+                  type: "resume"
+      responses:
+        '200':
+          description: Document updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  statusCode:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      upload:
+                        $ref: '#/components/schemas/Upload'
+              example:
+                success: true
+                message: "Document updated successfully"
+                statusCode: 200
+                data:
+                  upload:
+                    id: "upload-string-123"
+                    userId: "user-string-123"
+                    type: "resume"
+                    status: "Pending"
+                    document:
+                      url: "https://storage.example.com/updated-resume.pdf"
+                      publicId: "firebase-storage-id-new"
+                      name: "Updated Resume.pdf"
+                      size: 204800
+                      mimeType: "application/pdf"
+                    isDeleted: false
+                    source: "client"
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                noFile:
+                  summary: No file provided
+                  value:
+                    success: false
+                    message: "No file provided for update"
+                    statusCode: 400
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Document not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      tags:
+        - Upload
+      summary: Delete an upload
+      description: |
+        Move a document to the recycle bin.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: deleteUpload
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Upload ID
+      responses:
+        '200':
+          description: Document moved to recycle bin
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  statusCode:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      upload:
+                        $ref: '#/components/schemas/Upload'
+              example:
+                success: true
+                message: "Document moved to recycle bin"
+                statusCode: 200
+                data:
+                  upload:
+                    id: "upload-string-123"
+                    userId: "user-string-123"
+                    type: "resume"
+                    status: "Pending"
+                    document:
+                      url: "https://example.com/resume.pdf"
+                      publicId: "resume_123"
+                      name: "My Resume.pdf"
+                      size: 102400
+                      mimeType: "application/pdf"
+                    isDeleted: true
+                    source: "client"
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Document not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/uploads/{id}/status:
+    patch:
+      tags:
+        - Upload
+      summary: Update upload status
+      description: |
+        Update the status of a specific document.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: updateUploadStatus
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Upload ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum: [Pending, Revised, Accepted, Rejected]
+                  description: New status for the document
+            example:
+              status: "Accepted"
+      responses:
+        '200':
+          description: Document status updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  statusCode:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      upload:
+                        $ref: '#/components/schemas/Upload'
+              example:
+                success: true
+                message: "Document status updated successfully"
+                statusCode: 200
+                data:
+                  upload:
+                    id: "upload-string-123"
+                    userId: "user-string-123"
+                    type: "resume"
+                    status: "Accepted"
+                    document:
+                      url: "https://example.com/resume.pdf"
+                      publicId: "resume_123"
+                      name: "My Resume.pdf"
+                      size: 102400
+                      mimeType: "application/pdf"
+                    isDeleted: false
+                    source: "client"
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Valid status is required"
+                statusCode: 400
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Document not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/uploads/{id}/set-default:
+    patch:
+      tags:
+        - Upload
+      summary: Set a specific CV/Resume as the default
+      description: |
+        Set a specific CV/Resume as the default for the authenticated user.
+        This will remove the default status from any other CV/Resume and set this one as default.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: setDefaultCV
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Upload ID of the CV/Resume to set as default
+      responses:
+        '200':
+          description: Default CV/Resume updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  statusCode:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      upload:
+                        $ref: '#/components/schemas/Upload'
+              example:
+                success: true
+                message: "Default CV/Resume updated successfully"
+                statusCode: 200
+                data:
+                  upload:
+                    id: "upload-string-123"
+                    userId: "user-string-123"
+                    type: "resume"
+                    status: "Pending"
+                    document:
+                      url: "https://example.com/resume.pdf"
+                      publicId: "resume_123"
+                      name: "My Resume.pdf"
+                      size: 102400
+                      mimeType: "application/pdf"
+                    isDeleted: false
+                    source: "client"
+                    isDefault: true
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                notResume:
+                  summary: Not a resume type
+                  value:
+                    success: false
+                    message: "Resume not found or does not belong to user"
+                    statusCode: 404
+                notFound:
+                  summary: Upload not found
+                  value:
+                    success: false
+                    message: "Resume not found or does not belong to user"
+                    statusCode: 404
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/uploads/default:
+    get:
+      tags:
+        - Upload
+      summary: Get the default CV/Resume for the authenticated user
+      description: |
+        Retrieve the default CV/Resume for the authenticated user.
+        Returns null if no default CV/Resume is set.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: getDefaultCV
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Default CV/Resume retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  statusCode:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      upload:
+                        $ref: '#/components/schemas/Upload'
+              example:
+                success: true
+                message: "Request Success"
+                statusCode: 200
+                data:
+                  upload:
+                    id: "upload-string-123"
+                    userId: "user-string-123"
+                    type: "resume"
+                    status: "Pending"
+                    document:
+                      url: "https://example.com/resume.pdf"
+                      publicId: "resume_123"
+                      name: "My Resume.pdf"
+                      size: 102400
+                      mimeType: "application/pdf"
+                    isDeleted: false
+                    source: "client"
+                    isDefault: true
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # Document Extraction Endpoints
+  /v1/documents/extract-cv-data-points:
+    post:
+      tags:
+        - Document
+      summary: Extract CV data points from an uploaded document
+      description: |
+        Extract structured data points from an uploaded CV/resume document.
+        This endpoint downloads the document, extracts text content, and processes it to extract
+        structured information like work experience, education, skills, etc.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: extractCvDataPoints
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - id
+              properties:
+                id:
+                  type: string
+                  description: Upload ID of the CV/resume document
+                  example: "upload-string-123"
+            example:
+              id: "upload-string-123"
+      responses:
+        '200':
+          description: CV data points extracted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  statusCode:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      upload:
+                        $ref: '#/components/schemas/Upload'
+                      cvDataPoints:
+                        $ref: '#/components/schemas/CvDataPoints'
+              example:
+                success: true
+                message: "CV data points extracted successfully"
+                statusCode: 200
+                data:
+                  upload:
+                    id: "upload-string-123"
+                    userId: "user-string-123"
+                    type: "resume"
+                    status: "Pending"
+                    document:
+                      url: "https://example.com/resume.pdf"
+                      publicId: "resume_123"
+                      name: "My Resume.pdf"
+                      size: 102400
+                      mimeType: "application/pdf"
+                    isDeleted: false
+                    source: "client"
+                    cvDataPoints:
+                      cvType: "extracted"
+                      contactInformation: "Extracted from document"
+                      professionalSummary: "Professional summary extracted from CV"
+                      workExperience: []
+                      education: []
+                      skills: []
+                      achievements: []
+                      certificationsLicenses: []
+                      relevantProjects: []
+                      languages: []
+                      professionalAssociationsVolunteerWork: []
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missingId:
+                  summary: Missing upload ID
+                  value:
+                    success: false
+                    message: "Upload ID is required"
+                    statusCode: 400
+                notFound:
+                  summary: Resume not found
+                  value:
+                    success: false
+                    message: "Resume not found or does not belong to user"
+                    statusCode: 404
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Failed to extract CV data points
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Failed to extract CV data points"
+                statusCode: 500
+
+  /v1/documents/{id}/extracted-data:
+    get:
+      tags:
+        - Document
+      summary: Get extracted CV data points for a specific document
+      description: |
+        Retrieve the extracted structured data points for a specific CV document.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: getExtractedCvDataPoints
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Upload ID of the CV document
+      responses:
+        '200':
+          description: Extracted CV data points retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  statusCode:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      cvDataPoints:
+                        $ref: '#/components/schemas/CvDataPoints'
+              example:
+                success: true
+                message: "Extracted CV data points retrieved successfully"
+                statusCode: 200
+                data:
+                  cvDataPoints:
+                    cvType: "extracted"
+                    contactInformation: "Extracted from document"
+                    professionalSummary: "Professional summary extracted from CV"
+                    workExperience: []
+                    education: []
+                    skills: []
+                    achievements: []
+                    certificationsLicenses: []
+                    relevantProjects: []
+                    languages: []
+                    professionalAssociationsVolunteerWork: []
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "User not authenticated"
+                statusCode: 401
+        '404':
+          description: Document not found or no extracted data points
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                notFound:
+                  summary: Document not found
+                  value:
+                    success: false
+                    message: "Resume not found or does not belong to user"
+                    statusCode: 404
+                noData:
+                  summary: No extracted data points
+                  value:
+                    success: false
+                    message: "No extracted data points found for this document"
+                    statusCode: 404
+
+  /v1/documents/default/extracted-data:
+    get:
+      tags:
+        - Document
+      summary: Get default CV data points for the user
+      description: |
+        Retrieve the extracted structured data points for the user's default CV.
+        Returns null if no default CV is set.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: getDefaultCvDataPoints
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Default CV data points retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  statusCode:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      cvDataPoints:
+                        oneOf:
+                          - $ref: '#/components/schemas/CvDataPoints'
+                          - type: null
+              example:
+                success: true
+                message: "Default CV data points retrieved successfully"
+                statusCode: 200
+                data:
+                  cvDataPoints:
+                    cvType: "extracted"
+                    contactInformation: "Extracted from document"
+                    professionalSummary: "Professional summary extracted from CV"
+                    workExperience: []
+                    education: []
+                    skills: []
+                    achievements: []
+                    certificationsLicenses: []
+                    relevantProjects: []
+                    languages: []
+                    professionalAssociationsVolunteerWork: []
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "User not authenticated"
+                statusCode: 401
+
+    put:
+      tags:
+        - Document
+      summary: Set CV as default and extract data points
+      description: |
+        Set a CV/resume as the default document and extract structured data points from it.
+        If cvType is "default", it creates a default CV structure. Otherwise, it extracts
+        data points from the document content.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: setDefaultCvAndExtractDataPoints
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - id
+              properties:
+                id:
+                  type: string
+                  description: Upload ID of the CV/resume document
+                  example: "upload-string-123"
+                cvType:
+                  type: string
+                  enum: [default, extracted]
+                  description: Type of CV data to create
+                  example: "default"
+            example:
+              id: "upload-string-123"
+              cvType: "default"
+      responses:
+        '200':
+          description: CV set as default and data points extracted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  statusCode:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      upload:
+                        $ref: '#/components/schemas/Upload'
+                      cvDataPoints:
+                        $ref: '#/components/schemas/CvDataPoints'
+              example:
+                success: true
+                message: "CV set as default and data points extracted successfully"
+                statusCode: 200
+                data:
+                  upload:
+                    id: "upload-string-123"
+                    userId: "user-string-123"
+                    type: "resume"
+                    status: "Pending"
+                    document:
+                      url: "https://example.com/resume.pdf"
+                      publicId: "resume_123"
+                      name: "My Resume.pdf"
+                      size: 102400
+                      mimeType: "application/pdf"
+                    isDeleted: false
+                    source: "client"
+                    isDefault: true
+                    cvDataPoints:
+                      cvType: "default"
+                      contactInformation: "Default contact information"
+                      professionalSummary: "Default professional summary"
+                      workExperience: []
+                      education: []
+                      skills: []
+                      achievements: []
+                      certificationsLicenses: []
+                      relevantProjects: []
+                      languages: []
+                      professionalAssociationsVolunteerWork: []
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missingId:
+                  summary: Missing upload ID
+                  value:
+                    success: false
+                    message: "Upload ID is required"
+                    statusCode: 400
+                notFound:
+                  summary: Resume not found
+                  value:
+                    success: false
+                    message: "Resume not found or does not belong to user"
+                    statusCode: 404
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Failed to extract CV data points
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Failed to extract CV data points"
+                statusCode: 500
+
+  /v1/uploads/getSignedUrl:
+    get:
+      tags:
+        - Upload
+      summary: Get a signed URL for downloading a document
+      description: |
+        Generate a time-limited signed URL for downloading a document from Firebase Storage.
+        The URL expires after a specified time (default 60 minutes, max 24 hours).
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        
+        **Security:** The endpoint verifies that the authenticated user owns the document before generating a signed URL.
+      operationId: getSignedUrl
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - in: query
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Upload ID of the document to download
+          example: "upload-string-123"
+        - in: query
+          name: expiresIn
+          schema:
+            type: integer
+            default: 60
+            minimum: 1
+            maximum: 1440
+          description: "URL expiration time in minutes (default: 60, max: 1440)"
+          example: 60
+      responses:
+        '200':
+          description: Signed URL generated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Signed URL generated successfully"
+                  statusCode:
+                    type: integer
+                    example: 200
+                  data:
+                    type: object
+                    properties:
+                      signedUrl:
+                        type: string
+                        description: Time-limited signed URL for downloading the document
+                        example: "https://storage.googleapis.com/bucket-name/documents/user-id/file.pdf?X-Goog-Signature=..."
+                      expiresAt:
+                        type: string
+                        format: date-time
+                        description: ISO 8601 timestamp when the URL expires
+                        example: "2026-03-27T11:55:00.000Z"
+                      fileName:
+                        type: string
+                        description: Original file name
+                        example: "My Resume.pdf"
+                      mimeType:
+                        type: string
+                        description: MIME type of the file
+                        example: "application/pdf"
+              example:
+                success: true
+                message: "Signed URL generated successfully"
+                statusCode: 200
+                data:
+                  signedUrl: "https://storage.googleapis.com/cvtocareer.appspot.com/documents/user-string-123/resume_1234567890_abc123.pdf?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=..."
+                  expiresAt: "2026-03-27T11:55:00.000Z"
+                  fileName: "My Resume.pdf"
+                  mimeType: "application/pdf"
+        '400':
+          description: Bad request - Missing or invalid parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missingId:
+                  summary: Missing upload ID
+                  value:
+                    success: false
+                    message: "Upload ID is required"
+                    statusCode: 400
+                invalidExpiration:
+                  summary: Invalid expiration time
+                  value:
+                    success: false
+                    message: "Expiration time must be between 1 and 1440 minutes"
+                    statusCode: 400
+        '401':
+          description: Unauthorized - User not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "User not authenticated"
+                statusCode: 401
+        '404':
+          description: Document not found or user does not have access
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                notFound:
+                  summary: Document not found
+                  value:
+                    success: false
+                    message: "Document not found or does not belong to user"
+                    statusCode: 404
+                noStoragePath:
+                  summary: Document has no storage path
+                  value:
+                    success: false
+                    message: "Document not found or has no storage path"
+                    statusCode: 404
+        '500':
+          description: Internal server error - Failed to generate signed URL
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Failed to generate signed URL"
+                statusCode: 500
+
+  /v1/uploads/rename-documents:
+    post:
+      tags:
+        - Upload
+      summary: Rename documents
+      description: |
+        Update the titles/names of multiple documents at once.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        
+        **Security:** The endpoint verifies that the authenticated user owns all documents before updating.
+        
+        **Slack Notification:** A Slack notification is sent when document titles are updated.
+      operationId: updateDocumentTitles
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - updates
+              properties:
+                updates:
+                  type: array
+                  description: Array of document updates
+                  items:
+                    type: object
+                    required:
+                      - id
+                      - name
+                    properties:
+                      id:
+                        type: string
+                        description: Upload ID of the document to update
+                        example: "upload-string-123"
+                      name:
+                        type: string
+                        description: New title/name for the document
+                        example: "Updated Resume - Software Engineer"
+            example:
+              updates:
+                - id: "upload-string-123"
+                  name: "Updated Resume - Software Engineer"
+                - id: "upload-string-456"
+                  name: "Cover Letter - Tech Company"
+      responses:
+        '200':
+          description: Document titles updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Successfully updated 2 document title(s)"
+                  statusCode:
+                    type: integer
+                    example: 200
+                  data:
+                    type: object
+                    properties:
+                      uploads:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Upload'
+                      count:
+                        type: integer
+                        description: Number of documents updated
+                        example: 2
+              example:
+                success: true
+                message: "Successfully updated 2 document title(s)"
+                statusCode: 200
+                data:
+                  uploads:
+                    - id: "upload-string-123"
+                      userId: "user-string-123"
+                      type: "resume"
+                      status: "Pending"
+                      document:
+                        url: "https://example.com/resume.pdf"
+                        publicId: "resume_123"
+                        name: "Updated Resume - Software Engineer"
+                        size: 102400
+                        mimeType: "application/pdf"
+                      isDeleted: false
+                      source: "client"
+                      createdAt: "2024-01-15T10:30:00Z"
+                      updatedAt: "2024-01-15T11:00:00Z"
+                    - id: "upload-string-456"
+                      userId: "user-string-123"
+                      type: "coverletter"
+                      status: "Pending"
+                      document:
+                        url: "https://example.com/coverletter.pdf"
+                        publicId: "coverletter_456"
+                        name: "Cover Letter - Tech Company"
+                        size: 51200
+                        mimeType: "application/pdf"
+                      isDeleted: false
+                      source: "client"
+                      createdAt: "2024-01-16T09:00:00Z"
+                      updatedAt: "2024-01-16T10:30:00Z"
+                  count: 2
+        '400':
+          description: Bad request - Missing or invalid parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missingUpdates:
+                  summary: Missing updates array
+                  value:
+                    success: false
+                    message: "Updates array is required and must not be empty"
+                    statusCode: 400
+                invalidId:
+                  summary: Invalid update item - missing ID
+                  value:
+                    success: false
+                    message: "Each update must have a valid 'id' field"
+                    statusCode: 400
+                invalidName:
+                  summary: Invalid update item - missing or empty name
+                  value:
+                    success: false
+                    message: "Each update must have a valid 'name' field"
+                    statusCode: 400
+        '401':
+          description: Unauthorized - User not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "User not authenticated"
+                statusCode: 401
+        '404':
+          description: Document not found or user does not have access
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Document not found"
+                statusCode: 404
+        '500':
+          description: Internal server error - Failed to update document titles
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Failed to update document titles"
+                statusCode: 500
+
+  /v1/uploads/generate-keywords:
+    post:
+      tags:
+        - Upload
+      summary: Generate Keywords or Role Titles from CV
+      description: |
+        Extract text from uploaded CV document and generate keywords or role titles using Digital Ocean AI.
+        This endpoint extracts text from PDF, Word documents, and other supported formats,
+        processes it through AI, and automatically updates the upload record with extracted values.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        
+        **AI Provider:** Digital Ocean Gradient AI with automatic retry logic (3 attempts)
+        **Processing Time:** ~5-15 seconds per document depending on size
+      operationId: generateKeywords
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateKeywordsRequest'
+            examples:
+              generateKeywords:
+                summary: Generate keywords from CV
+                value:
+                  id: "5f9b3c7d2e4a1f0017b8c9d2"
+                  keywords: true
+                  increment: false
+              generateRoleTitles:
+                summary: Generate role titles from CV
+                value:
+                  id: "5f9b3c7d2e4a1f0017b8c9d2"
+                  roleTitles: true
+                  increment: false
+      responses:
+        '200':
+          description: Successfully generated keywords/role titles
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Keywords generated and updated successfully"
+        '400':
+          description: Bad request - missing parameters or invalid document
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missingId:
+                  summary: Missing upload ID
+                  value:
+                    success: false
+                    message: "Upload ID (id) is required"
+                    statusCode: 400
+                noTypeSelected:
+                  summary: No generation type selected
+                  value:
+                    success: false
+                    message: 'Either "keywords" or "roleTitles" must be true'
+                    statusCode: 400
+                noDocumentUrl:
+                  summary: Could not find document URL
+                  value:
+                    success: false
+                    message: "Could not find the document URL for this upload."
+                    statusCode: 400
+        '401':
+          description: Unauthorized - invalid or missing token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: CV not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "CV not found"
+                statusCode: 404
+        '500':
+          description: Server error during text extraction or AI processing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Failed to extract text from the resume."
+                statusCode: 500
+        '504':
+          description: Timeout during document processing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Text extraction timed out after 30s"
+                statusCode: 504
+
+  /v1/uploads/update-keywords:
+    post:
+      tags:
+        - Upload
+      summary: Update User Profile Keywords
+      description: |
+        Update user profile keywords with approved or declined values.
+        Values are automatically deduplicated and stored in the user profile.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        
+        **Background Notifications:** Email and Slack notifications are sent in the background after successful update
+      operationId: updateKeywords
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: declined
+          in: query
+          description: Set to 'true' if these are declined keywords
+          schema:
+            type: boolean
+            default: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateKeywordsRequest'
+            examples:
+              approvedKeywords:
+                summary: Update with approved keywords
+                value:
+                  clientId: "5f9b3c7d2e4a1f0017b8c9d2"
+                  approvedJobs: ["Software Engineer", "Full Stack Developer", "Node.js Developer"]
+              declinedKeywords:
+                summary: Update with declined keywords
+                value:
+                  clientId: "5f9b3c7d2e4a1f0017b8c9d2"
+                  declinedJobs: ["Junior Developer", "Intern", "Entry Level"]
+      responses:
+        '200':
+          description: Keywords updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Keywords updated successfully"
+                  data:
+                    type: object
+                    description: Updated user profile
+        '400':
+          description: Bad request - missing parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missingClientId:
+                  summary: Missing client ID
+                  value:
+                    success: false
+                    message: "Client ID (clientId) is required"
+                    statusCode: 400
+                missingLists:
+                  summary: Missing approved/declined list
+                  value:
+                    success: false
+                    message: "Approved jobs list is required for approved update"
+                    statusCode: 400
+        '401':
+          description: Unauthorized
+
+  /v1/uploads/update-role-titles:
+    post:
+      tags:
+        - Upload
+      summary: Update User Profile Role Titles
+      description: |
+        Update user profile role titles with approved or declined values.
+        Values are automatically deduplicated and stored in the user profile.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        
+        **Background Notifications:** Email and Slack notifications are sent in the background after successful update
+      operationId: updateRoleTitles
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: declined
+          in: query
+          description: Set to 'true' if these are declined titles
+          schema:
+            type: boolean
+            default: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateKeywordsRequest'
+            examples:
+              approvedTitles:
+                summary: Update with approved role titles
+                value:
+                  clientId: "5f9b3c7d2e4a1f0017b8c9d2"
+                  approvedJobs: ["Senior Developer", "Tech Lead", "Software Architect"]
+              declinedTitles:
+                summary: Update with declined role titles
+                value:
+                  clientId: "5f9b3c7d2e4a1f0017b8c9d2"
+                  declinedJobs: ["Trainee", "Junior", "Entry Level Position"]
+      responses:
+        '200':
+          description: Role titles updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Role titles updated successfully"
+                  data:
+                    type: object
+                    description: Updated user profile
+        '400':
+          description: Bad request - missing parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missingClientId:
+                  summary: Missing client ID
+                  value:
+                    success: false
+                    message: "Client ID (clientId) is required"
+                    statusCode: 400
+                missingLists:
+                  summary: Missing approved/declined list
+                  value:
+                    success: false
+                    message: "Approved jobs list is required for approved update"
+                    statusCode: 400
+        '401':
+          description: Unauthorized

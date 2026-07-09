@@ -1,0 +1,173 @@
+# User Account API Documentation
+# Temdayo-Accountmodule-06052026
+
+components:
+  schemas:
+    LocationData:
+      type: object
+      properties:
+        ip:
+          type: string
+          description: Client IP address
+          example: "192.168.1.1"
+        country:
+          type: string
+          description: Country name
+          example: "Nigeria"
+        countryCode:
+          type: string
+          description: ISO country code (2 letters)
+          example: "NG"
+        region:
+          type: string
+          description: Region/state code
+          example: "LA"
+        regionName:
+          type: string
+          description: Region/state name
+          example: "Lagos"
+        city:
+          type: string
+          description: City name
+          example: "Ikeja"
+        zip:
+          type: string
+          description: Postal/ZIP code
+          example: "100001"
+        lat:
+          type: number
+          format: float
+          description: Latitude
+          example: 6.6018
+        lon:
+          type: number
+          format: float
+          description: Longitude
+          example: 3.3515
+        timezone:
+          type: string
+          description: Timezone
+          example: "Africa/Lagos"
+        isp:
+          type: string
+          description: Internet Service Provider
+          example: "MTN Nigeria"
+        org:
+          type: string
+          description: Organization
+          example: "MTN Nigeria Communication Limited"
+        as:
+          type: string
+          description: AS number and name
+          example: "AS29465 MTN NIGERIA COMMUNICATION LIMITED"
+
+    LocationDataResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: "Location data retrieved successfully"
+        statusCode:
+          type: integer
+          example: 200
+        data:
+          $ref: '#/components/schemas/LocationData'
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: "Failed to get location data"
+        statusCode:
+          type: integer
+          example: 500
+
+paths:
+  /v1/user-account/location:
+    get:
+      tags:
+        - User Account
+      summary: Get location data from client IP address
+      description: |
+        Resolves the client's IP address to geolocation data (country, city, region, coordinates, ISP, etc.)
+        using ip-api.com free service.
+        
+        **Public Endpoint:** No authentication required.
+        
+        **How it works:**
+        1. Extracts the client IP from `x-forwarded-for` header or socket remote address
+        2. Queries ip-api.com with the resolved IP
+        3. Returns detailed location data including country, city, coordinates, timezone, and ISP
+      operationId: getLocationData
+      responses:
+        '200':
+          description: Location data retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocationDataResponse'
+              example:
+                success: true
+                message: "Location data retrieved successfully"
+                statusCode: 200
+                data:
+                  ip: "192.168.1.1"
+                  country: "Nigeria"
+                  countryCode: "NG"
+                  region: "LA"
+                  regionName: "Lagos"
+                  city: "Ikeja"
+                  zip: "100001"
+                  lat: 6.6018
+                  lon: 3.3515
+                  timezone: "Africa/Lagos"
+                  isp: "MTN Nigeria"
+                  org: "MTN Nigeria Communication Limited"
+                  as: "AS29465 MTN NIGERIA COMMUNICATION LIMITED"
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "User not authenticated"
+                statusCode: 401
+        '500':
+          description: Failed to get location data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Failed to get location data"
+                statusCode: 500
+        '502':
+          description: External API error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Failed to fetch location data"
+                statusCode: 502
+        '504':
+          description: Request timeout
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Location lookup timed out"
+                statusCode: 504

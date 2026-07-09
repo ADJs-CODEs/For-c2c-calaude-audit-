@@ -1,0 +1,290 @@
+# OpenAPI specification for CV Worth endpoint
+
+paths:
+  /v1/cv-worth:
+    get:
+      tags:
+        - CV Worth
+      summary: Calculate CV market worth
+      description: |
+        Calculates the market worth of a user's CV using AI analysis.
+        The system analyzes the user's default CV document and provides
+        a comprehensive market worth assessment including salary ranges,
+        key factors, position recommendations, and skill gaps.
+      operationId: calculateCvWorth
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: CV worth calculated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/CvWorthResult'
+        '401':
+          description: Unauthorized - User not authenticated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: "Unauthorized - User not authenticated"
+        '404':
+          description: No CV document found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: "No CV document found"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: "Failed to calculate CV worth"
+
+  /v1/cv-worth/resumes:
+    get:
+      tags:
+        - CV Worth
+      summary: Get all authenticated user's resumes/CVs
+      description: |
+        Retrieves all resumes/CVs for the authenticated user.
+        Returns an array of resume objects with document information.
+      operationId: getUserResumes
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Successfully retrieved user resumes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  resumes:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Upload'
+                  count:
+                    type: integer
+                    description: Total number of resumes
+                example:
+                  resumes:
+                    - id: "123e4567-e89b-12d3-a456-426614174000"
+                      userId: "123e4567-e89b-12d3-a456-426614174000"
+                      type: "resume"
+                      status: "PENDING"
+                      document:
+                        url: "https://example.com/uploads/resume1.pdf"
+                        filename: "resume1.pdf"
+                        size: 1024
+                        type: "application/pdf"
+                      isDeleted: false
+                      source: "CLIENT"
+                      isDefault: true
+                      createdAt: "2024-01-01T00:00:00.000Z"
+                      updatedAt: "2024-01-01T00:00:00.000Z"
+                  count: 1
+        '401':
+          description: Unauthorized - User not authenticated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: "Unauthorized - User not authenticated"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: "Failed to retrieve resumes"
+
+  
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    CvWorthResult:
+      type: object
+      properties:
+        market_worth:
+          $ref: '#/components/schemas/MarketWorth'
+        key_factors:
+          type: array
+          items:
+            type: string
+          description: Key factors that influence the market worth
+          example:
+            - "5+ years of experience in software development"
+            - "Strong technical skills in modern frameworks"
+            - "Proven track record of successful projects"
+        position_recommendations:
+          type: array
+          items:
+            type: string
+          description: Recommended positions based on the CV analysis
+          example:
+            - "Senior Software Engineer"
+            - "Technical Lead"
+            - "Full Stack Developer"
+        skill_gaps:
+          type: array
+          items:
+            type: string
+          description: Identified skill gaps that could improve market worth
+          example:
+            - "Cloud architecture experience"
+            - "DevOps practices"
+            - "Leadership skills"
+
+    MarketWorth:
+      type: object
+      properties:
+        currency:
+          type: string
+          description: Currency code for the salary range
+          example: "USD"
+        range_low:
+          type: number
+          description: Lower bound of the salary range
+          example: 50000
+        range_high:
+          type: number
+          description: Upper bound of the salary range
+          example: 80000
+        confidence_score:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: Confidence score of the AI analysis (0-100)
+          example: 85
+
+    Upload:
+      type: object
+      required:
+        - id
+        - userId
+        - type
+        - status
+        - document
+        - isDeleted
+        - source
+        - isDefault
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: string
+          description: Unique identifier for the upload
+        userId:
+          type: string
+          format: string
+          description: ID of the user who uploaded the file
+        type:
+          type: string
+          enum: [resume, cover_letter, reference, other]
+          description: Type of document uploaded
+        status:
+          type: string
+          enum: [PENDING, PROCESSING, COMPLETED, FAILED]
+          description: Current processing status
+        document:
+          type: object
+          required:
+            - url
+            - filename
+            - size
+            - type
+          properties:
+            url:
+              type: string
+              format: uri
+              description: URL to access the document
+            filename:
+              type: string
+              description: Original filename
+            size:
+              type: integer
+              description: File size in bytes
+            type:
+              type: string
+              description: MIME type of the file
+        isDeleted:
+          type: boolean
+          description: Whether the upload has been soft-deleted
+        source:
+          type: string
+          enum: [CLIENT, SYSTEM]
+          description: Source of the upload
+        isDefault:
+          type: boolean
+          description: Whether this is the default resume
+        cvDataPoints:
+          type: object
+          description: CV data points extracted from the document
+        cvJobTitles:
+          type: array
+          items:
+            type: string
+          description: Array of job titles extracted from CV
+        keywords:
+          type: array
+          items:
+            type: string
+          description: Array of keywords extracted from CV
+        createdAt:
+          type: string
+          format: date-time
+          description: Creation timestamp
+        updatedAt:
+          type: string
+          format: date-time
+          description: Last update timestamp
+        deletedAt:
+          type: string
+          format: date-time
+          description: Deletion timestamp (if soft-deleted)

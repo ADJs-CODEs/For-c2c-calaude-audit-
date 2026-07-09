@@ -1,0 +1,460 @@
+# PayPal API Documentation
+
+paths:
+  /v1/paypal/create-order:
+    post:
+      tags:
+        - PayPal
+      summary: Create a PayPal order
+      description: |
+        Creates a PayPal order for purchasing a feature/plan.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        
+        The order will be created with status "awaiting_payment" and saved to the database.
+        A Slack notification will be sent to the paid-sub channel.
+      operationId: createPayPalOrder
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePayPalOrderRequest'
+            example:
+              amount: "299.99"
+              currency: "AUD"
+              featureId: "123e4567-e89b-12d3-a456-426614174000"
+      responses:
+        "200":
+          description: PayPal order created successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          orderId:
+                            type: string
+                            description: PayPal order ID
+                          plan:
+                            $ref: "#/components/schemas/Plan"
+                          orderData:
+                            type: object
+                            description: Full PayPal order response
+              example:
+                success: true
+                message: "PayPal order created successfully"
+                statusCode: 200
+                data:
+                  orderId: "5O190127TN364715T"
+                  plan:
+                    id: "123e4567-e89b-12d3-a456-426614174000"
+                    userId: "user-string-123"
+                    title: "Gold Plan"
+                    featureId: "feature-string-123"
+                    profileIds: []
+                    hasExpired: false
+                    validityPeriod: "12 months"
+                    paypalOrderId: "5O190127TN364715T"
+                    paymentStatus: "awaiting_payment"
+                    paymentAmount: 299.99
+                    paymentCurrency: "AUD"
+                  orderData:
+                    id: "5O190127TN364715T"
+                    status: "CREATED"
+                    links:
+                      - href: "https://www.sandbox.paypal.com/checkoutnow?token=5O190127TN364715T"
+                        rel: "approve"
+                        method: "GET"
+        "400":
+          description: Bad request - Missing required fields
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                missing_amount:
+                  summary: Amount not provided
+                  value:
+                    success: false
+                    message: "Amount is required"
+                    statusCode: 400
+                missing_featureId:
+                  summary: Feature ID not provided
+                  value:
+                    success: false
+                    message: "Feature ID is required"
+                    statusCode: 400
+        "401":
+          description: Unauthorized - No valid token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "User not authenticated"
+                statusCode: 401
+        "404":
+          description: Feature not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Feature not found"
+                statusCode: 404
+
+  /v1/paypal/order/{orderId}:
+    get:
+      tags:
+        - PayPal
+      summary: Get PayPal order details
+      description: |
+        Retrieves the details of a PayPal order and the associated plan from the database.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: getPayPalOrderDetails
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: PayPal order ID
+          example: "5O190127TN364715T"
+      responses:
+        "200":
+          description: Order details retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          orderData:
+                            type: object
+                            description: PayPal order details
+                          plan:
+                            $ref: "#/components/schemas/Plan"
+              example:
+                success: true
+                message: "Order details retrieved successfully"
+                statusCode: 200
+                data:
+                  orderData:
+                    id: "5O190127TN364715T"
+                    status: "APPROVED"
+                    purchase_units:
+                      - amount:
+                          currency_code: "AUD"
+                          value: "299.99"
+                  plan:
+                    id: "123e4567-e89b-12d3-a456-426614174000"
+                    userId: "user-string-123"
+                    title: "Gold Plan"
+                    paymentStatus: "awaiting_payment"
+                    paymentAmount: 299.99
+                    paymentCurrency: "AUD"
+        "400":
+          description: Order ID is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Order ID is required"
+                statusCode: 400
+        "401":
+          description: Unauthorized - No valid token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Unauthorized access"
+                statusCode: 401
+
+  /v1/paypal/capture-order:
+    post:
+      tags:
+        - PayPal
+      summary: Capture a PayPal order
+      description: |
+        Captures payment for a PayPal order and activates the plan.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        
+        This will update the plan status to "completed", add the feature to the user's account,
+        and send confirmation notifications via Slack.
+      operationId: capturePayPalOrder
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CapturePayPalOrderRequest"
+            example:
+              orderId: "5O190127TN364715T"
+      responses:
+        "200":
+          description: Payment captured successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          plan:
+                            $ref: "#/components/schemas/Plan"
+                          user:
+                            $ref: "#/components/schemas/User"
+                          captureData:
+                            type: object
+                            description: PayPal capture response
+              example:
+                success: true
+                message: "Payment captured successfully"
+                statusCode: 200
+                data:
+                  plan:
+                    id: "123e4567-e89b-12d3-a456-426614174000"
+                    userId: "user-string-123"
+                    title: "Gold Plan"
+                    paymentStatus: "completed"
+                    paymentAmount: 299.99
+                    paymentCurrency: "AUD"
+                  user:
+                    id: "user-string-123"
+                    email: "user@example.com"
+                    firstName: "John"
+                    lastName: "Doe"
+                  captureData:
+                    id: "5O190127TN364715T"
+                    status: "COMPLETED"
+        "400":
+          description: Bad request - Missing order ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "Order ID is required"
+                statusCode: 400
+        "401":
+          description: Unauthorized - No valid token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "User not authenticated"
+                statusCode: 401
+
+  /v1/paypal/subscriptions:
+    get:
+      tags:
+        - PayPal
+      summary: Get user subscribed features
+      description: |
+        Retrieves all features the authenticated user has subscribed for.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        
+        Returns a list of plans with their associated features, including active and expired subscriptions.
+      operationId: getUserSubscriptions
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          description: User subscriptions retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          plans:
+                            type: array
+                            items:
+                              allOf:
+                                - $ref: "#/components/schemas/Plan"
+                                - type: object
+                                  properties:
+                                    feature:
+                                      $ref: "#/components/schemas/Feature"
+                          totalSubscriptions:
+                            type: integer
+                            description: Total number of subscriptions
+                          activeSubscriptions:
+                            type: integer
+                            description: Number of active subscriptions
+              example:
+                success: true
+                message: "User subscriptions retrieved successfully"
+                statusCode: 200
+                data:
+                  plans:
+                    - id: "123e4567-e89b-12d3-a456-426614174000"
+                      userId: "user-string-123"
+                      title: "Gold Plan"
+                      featureId: "feature-string-123"
+                      profileIds: []
+                      hasExpired: false
+                      validityPeriod: "12 months"
+                      paypalOrderId: "5O190127TN364715T"
+                      paymentStatus: "completed"
+                      paymentAmount: 299.99
+                      paymentCurrency: "AUD"
+                      feature:
+                        id: "feature-string-123"
+                        title: "Gold Plan"
+                        description: "Premium career services"
+                        price: 299.99
+                        validityPeriod: "12 months"
+                  totalSubscriptions: 1
+                  activeSubscriptions: 1
+        "401":
+          description: Unauthorized - No valid token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                message: "User not authenticated"
+                statusCode: 401
+
+components:
+  schemas:
+    CreatePayPalOrderRequest:
+      type: object
+      required:
+        - amount
+        - featureId
+      properties:
+        amount:
+          type: string
+          description: Order amount as a string
+          example: "299.99"
+        currency:
+          type: string
+          description: "Currency code (default: AUD)"
+          default: "AUD"
+          example: "AUD"
+        featureId:
+          type: string
+          format: string
+          description: ID of the feature being purchased
+          example: "123e4567-e89b-12d3-a456-426614174000"
+
+    CapturePayPalOrderRequest:
+      type: object
+      required:
+        - orderId
+      properties:
+        orderId:
+          type: string
+          description: PayPal order ID to capture
+          example: "5O190127TN364715T"
+
+    Plan:
+      type: object
+      properties:
+        id:
+          type: string
+          format: string
+          description: Unique identifier for the plan
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        userId:
+          type: string
+          format: string
+          description: User ID who owns the plan
+          example: "user-string-123"
+        title:
+          type: string
+          description: Plan title
+          example: "Gold Plan"
+        featureId:
+          type: string
+          format: string
+          description: Feature ID
+          example: "feature-string-123"
+        profileIds:
+          type: array
+          description: Array of profile IDs
+          items:
+            type: string
+            format: string
+          example: []
+        hasExpired:
+          type: boolean
+          description: Whether the plan has expired
+          example: false
+        validityPeriod:
+          type: string
+          description: Validity period
+          example: "12 months"
+        expiresAt:
+          type: string
+          format: date-time
+          description: Expiration date
+          example: "2025-03-16T00:00:00Z"
+        paypalOrderId:
+          type: string
+          description: PayPal order ID
+          example: "5O190127TN364715T"
+        paymentStatus:
+          type: string
+          enum: [awaiting_payment, completed, failed, refunded]
+          description: Payment status
+          example: "awaiting_payment"
+        paymentAmount:
+          type: number
+          description: Payment amount
+          example: 299.99
+        paymentCurrency:
+          type: string
+          description: Payment currency
+          example: "AUD"
+        createdAt:
+          type: string
+          format: date-time
+          description: Creation timestamp
+          example: "2024-01-15T10:30:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          description: Last update timestamp
+          example: "2024-01-20T14:45:00Z"

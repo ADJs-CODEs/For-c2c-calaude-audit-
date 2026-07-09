@@ -1,0 +1,53 @@
+# Health Check API Documentation
+
+paths:
+  /:
+    get:
+      tags:
+        - Health
+      summary: API welcome message
+      description: Returns a welcome message for the C2C Customer Server API
+      operationId: welcome
+      responses:
+        '200':
+          description: Welcome message
+          content:
+            text/html:
+              schema:
+                type: string
+              example: "Welcome to C2C CUSTOMER SERVER API"
+
+  /health:
+    get:
+      tags:
+        - Health
+      summary: API health check
+      description: Returns the health status of the API
+      operationId: healthCheck
+      responses:
+        '200':
+          description: API is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+              example:
+                success: true
+                message: "API is healthy."
+                statusCode: 200
+
+  /ping:
+    get:
+      tags:
+        - Health
+      summary: Ping endpoint
+      description: Simple ping endpoint to check if the server is responsive
+      operationId: ping
+      responses:
+        '200':
+          description: Pong response
+          content:
+            text/html:
+              schema:
+                type: string
+              example: "pong"

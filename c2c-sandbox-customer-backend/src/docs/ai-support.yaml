@@ -1,0 +1,302 @@
+# AI Support API Documentation
+
+paths:
+  /v1/ai-support/session:
+    post:
+      tags:
+        - AI Support
+      summary: Create a new chat session
+      description: Generate a new unique session ID for starting a chat conversation
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Chat session created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Chat session created successfully"
+                  data:
+                    type: object
+                    properties:
+                      sessionId:
+                        type: string
+                        description: Unique session identifier
+                        example: "550e8400-e29b-41d4-a716-446655440000"
+              example:
+                success: true
+                message: "Chat session created successfully"
+                data:
+                  sessionId: "550e8400-e29b-41d4-a716-446655440000"
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /v1/ai-support:
+    get:
+      tags:
+        - AI Support
+      summary: Get chat messages by session ID
+      description: Retrieve all messages for a specific chat session
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sessionId
+          in: query
+          required: true
+          description: The unique session identifier for the chat
+          schema:
+            type: string
+            example: "session-12345"
+      responses:
+        '200':
+          description: Chat messages retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Chat messages retrieved successfully"
+                  data:
+                    type: object
+                    properties:
+                      messages:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/ChatMessage'
+        '400':
+          description: Bad request - Session ID is required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      tags:
+        - AI Support
+      summary: Send a message and get AI response
+      description: |
+        Send a message to the AI support chat and receive an AI-generated response.
+        The endpoint supports job URL scraping for career-related assistance.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - message
+                - sessionId
+              properties:
+                message:
+                  type: string
+                  description: The message content to send to the AI
+                  example: "How do I upload my resume?"
+                sessionId:
+                  type: string
+                  description: The unique session identifier for the chat
+                  example: "session-12345"
+                jobUrl:
+                  type: string
+                  description: Optional job URL to scrape for context
+                  example: "https://example.com/job/123"
+            examples:
+              basicMessage:
+                summary: Basic message example
+                value:
+                  message: "How do I upload my resume?"
+                  sessionId: "session-12345"
+              withJobUrl:
+                summary: Message with job URL
+                value:
+                  message: "Can you help me with this job application?"
+                  sessionId: "session-12345"
+                  jobUrl: "https://example.com/job/123"
+      responses:
+        '200':
+          description: Message processed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Message processed successfully"
+                  data:
+                    type: object
+                    properties:
+                      success:
+                        type: boolean
+                        example: true
+                      message:
+                        type: string
+                        example: "You can upload your resume in the Documents section..."
+              example:
+                success: true
+                message: "Message processed successfully"
+                data:
+                  success: true
+                  message: "You can upload your resume in the Documents section. Navigate to the dashboard and click on 'Documents' in the menu."
+        '400':
+          description: Bad request - Missing required fields or invalid message
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                missingFields:
+                  summary: Missing required fields
+                  value:
+                    success: false
+                    message: "Missing required fields or invalid message"
+                    statusCode: 400
+                missingSessionId:
+                  summary: Missing session ID
+                  value:
+                    success: false
+                    message: "Session ID is required"
+                    statusCode: 400
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                success: false
+                message: "Internal Server Error"
+                statusCode: 500
+
+    delete:
+      tags:
+        - AI Support
+      summary: Delete a chat session
+      description: Delete a specific chat session and all its messages
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sessionId
+          in: query
+          required: true
+          description: The unique session identifier for the chat to delete
+          schema:
+            type: string
+            example: "session-12345"
+      responses:
+        '200':
+          description: Chat session deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Chat session deleted successfully"
+              example:
+                success: true
+                message: "Chat session deleted successfully"
+        '400':
+          description: Bad request - Session ID is required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ChatMessage:
+      type: object
+      properties:
+        role:
+          type: string
+          enum: [user, assistant, system]
+          description: The role of the message sender
+          example: "user"
+        message:
+          type: string
+          description: The message content
+          example: "How do I upload my resume?"
+        content:
+          type: string
+          description: Alternative content field (optional)
+          example: "How do I upload my resume?"
+
+    Error:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: "An error occurred"
+        statusCode:
+          type: integer
+          example: 500

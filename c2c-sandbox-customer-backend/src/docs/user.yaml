@@ -1,0 +1,1718 @@
+# User API Documentation
+
+paths:
+  /v1/user/forgot-password:
+    post:
+      tags:
+        - User
+      summary: Request password reset
+      description: |
+        Initiates the password reset process by sending an OTP to the user's email.
+        
+        The OTP is valid for a limited time and can only be used once.
+      operationId: forgotPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPasswordRequest'
+            example:
+              email: "john.doe@example.com"
+      responses:
+        '200':
+          description: Password reset OTP sent successfully
+          headers:
+            Set-Cookie:
+              description: HTTP-only cookie containing reset session token
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          token:
+                            type: string
+                            description: Session token for password reset
+                          user:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                              email:
+                                type: string
+              example:
+                success: true
+                message: "A Password Reset One-Time-Password has been sent to your email."
+                statusCode: 200
+                data:
+                  token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                  user:
+                    id: "user-string-123"
+                    email: "john.doe@example.com"
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missing_email:
+                  summary: Email not provided
+                  value:
+                    success: false
+                    message: "Email is required"
+                    statusCode: 400
+                invalid_email:
+                  summary: Invalid email format
+                  value:
+                    success: false
+                    message: "Enter a valid email"
+                    statusCode: 400
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "This account does not exists."
+                statusCode: 404
+
+  /v1/user/verify-reset-token:
+    post:
+      tags:
+        - User
+      summary: Verify password reset OTP
+      description: |
+        Verifies the OTP sent during the forgot password process.
+        
+        After successful verification, the user can proceed to reset their password.
+      operationId: verifyResetToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyResetTokenRequest'
+            example:
+              otp: "123456"
+              sessionId: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+      responses:
+        '200':
+          description: OTP verified successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/User'
+              example:
+                success: true
+                message: "OTP verified successfully."
+                statusCode: 200
+                data:
+                  id: "user-string-123"
+                  email: "john.doe@example.com"
+                  firstName: "John"
+                  lastName: "Doe"
+        '400':
+          description: Bad request - Invalid OTP or session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missing_otp:
+                  summary: OTP not provided
+                  value:
+                    success: false
+                    message: "OTP is required"
+                    statusCode: 400
+                missing_session:
+                  summary: Session token not provided
+                  value:
+                    success: false
+                    message: "No session authorization token"
+                    statusCode: 400
+                invalid_otp:
+                  summary: Invalid or expired OTP
+                  value:
+                    success: false
+                    message: "Invalid or expired OTP"
+                    statusCode: 400
+
+  /v1/user/reset-password:
+    patch:
+      tags:
+        - User
+      summary: Reset user password
+      description: |
+        Resets the user's password after successful OTP verification.
+        
+        **Password Requirements:**
+        - Minimum 8 characters
+        - At least one uppercase letter
+        - At least one lowercase letter
+        - At least one number
+        - At least one special character
+      operationId: resetPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+            example:
+              password: "NewSecurePass123!"
+              confirmPassword: "NewSecurePass123!"
+              sessionId: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+              otp: "123456"
+      responses:
+        '200':
+          description: Password reset successful
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/User'
+              example:
+                success: true
+                message: "Password updated successfully"
+                statusCode: 200
+                data:
+                  id: "user-string-123"
+                  email: "john.doe@example.com"
+                  firstName: "John"
+                  lastName: "Doe"
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                password_mismatch:
+                  summary: Passwords don't match
+                  value:
+                    success: false
+                    message: "Password and Confirm Password does not match"
+                    statusCode: 400
+                weak_password:
+                  summary: Password doesn't meet requirements
+                  value:
+                    success: false
+                    message: "Password must contain at least 8 characters, one uppercase, one lowercase, one number and one special character"
+                    statusCode: 400
+                missing_session:
+                  summary: Session token missing
+                  value:
+                    success: false
+                    message: "No session authorization token"
+                    statusCode: 400
+
+  /v1/user/profile:
+    get:
+      tags:
+        - User
+      summary: Get user profile
+      description: |
+        Retrieves the authenticated user's profile information.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: getUserProfile
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: User profile retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          user:
+                            $ref: '#/components/schemas/User'
+                          token:
+                            type: string
+                            description: Current access token
+              example:
+                success: true
+                message: "Success"
+                statusCode: 200
+                data:
+                  user:
+                    id: "user-string-123"
+                    uniqueId: "UID-12345"
+                    email: "john.doe@example.com"
+                    firstName: "John"
+                    lastName: "Doe"
+                    middleName: "William"
+                    gender: "Male"
+                    phoneNumber: "+1234567890"
+                    whatsappNumber: "+1234567890"
+                    country: "Nigeria"
+                    currentCityOfResidence: "Lagos"
+                    role: "guest"
+                    isEmailVerified: true
+                    isActive: true
+                    isUserSubscribed: false
+                    isDocumentApproved: false
+                    isDocumentUploaded: false
+                    customerClass: "unclassified"
+                    applicationStatus: "Pending"
+                    paymentStatus: "Unpaid"
+                    createdAt: "2024-01-15T10:30:00Z"
+                    updatedAt: "2024-01-20T14:45:00Z"
+                  token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        '401':
+          description: Unauthorized - No valid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Unauthorized access"
+                statusCode: 401
+    patch:
+      tags:
+        - User
+      summary: Update user profile
+      description: |
+        Updates the authenticated user's profile information.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        
+        **Partial Updates:** Only the fields provided in the request body will be updated.
+        
+        **Allowed Fields:**
+        - `firstName` - User's first name
+        - `lastName` - User's last name
+        - `middleName` - User's middle name
+        - `gender` - One of: "Male", "Female", "Prefer Not to Say"
+        - `businessName` - Business name (if applicable)
+        - `phoneNumber` - Phone number
+        - `whatsappNumber` - WhatsApp number
+        - `country` - Country of residence
+        - `currentCityOfResidence` - Current city
+        - `profilePicture` - Object with `url`, `key`, `filename`
+        - `socials` - Array of social platforms: "F" (Facebook), "L" (LinkedIn), "I" (Instagram), "X" (Twitter)
+        - `slackId` - Slack ID
+        - `bankName` - Bank name for payouts
+        - `bsbCode` - BSB code
+        - `bankAccountNo` - Bank account number
+        - `bankAccountName` - Bank account name
+      operationId: updateUserProfile
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+            example:
+              firstName: "John"
+              lastName: "Smith"
+              phoneNumber: "+1234567890"
+              currentCityOfResidence: "Abuja"
+      responses:
+        '200':
+          description: Profile updated successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          user:
+                            $ref: '#/components/schemas/User'
+              example:
+                success: true
+                message: "Profile updated successfully"
+                statusCode: 200
+                data:
+                  user:
+                    id: "user-string-123"
+                    email: "john.doe@example.com"
+                    firstName: "John"
+                    lastName: "Smith"
+                    phoneNumber: "+1234567890"
+                    currentCityOfResidence: "Abuja"
+        '400':
+          description: Bad request - No valid fields provided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "No valid fields provided for update"
+                statusCode: 400
+        '401':
+          description: Unauthorized - No valid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Unauthorized access"
+                statusCode: 401
+
+  /v1/user/coaches:
+    get:
+      tags:
+        - User
+      summary: Get all coaches
+      description: |
+        Retrieves all users with the COACH role.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: getAllCoaches
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Coaches retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          users:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/User'
+                          count:
+                            type: integer
+              example:
+                success: true
+                message: "Coaches retrieved successfully"
+                statusCode: 200
+                data:
+                  users:
+                    - id: "user-string-123"
+                      email: "coach@example.com"
+                      firstName: "Jane"
+                      lastName: "Smith"
+                      role: "coach"
+                  count: 1
+        '401':
+          description: Unauthorized - No valid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Unauthorized access"
+                statusCode: 401
+
+  /v1/user/role/{role}:
+    get:
+      tags:
+        - User
+      summary: Get users by role
+      description: |
+        Retrieves all users with a specific role.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        
+        **Valid Roles:** guest, client, partner, sales, cse, coach, admin, probono, test, customer, technology, business, assistant
+      operationId: getUsersByRole
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: role
+          required: true
+          schema:
+            type: string
+          description: The role to filter users by
+          example: "coach"
+      responses:
+        '200':
+          description: Users retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          users:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/User'
+                          count:
+                            type: integer
+              example:
+                success: true
+                message: "Users with role 'coach' retrieved successfully"
+                statusCode: 200
+                data:
+                  users:
+                    - id: "user-string-123"
+                      email: "coach@example.com"
+                      firstName: "Jane"
+                      lastName: "Smith"
+                      role: "coach"
+                  count: 1
+        '400':
+          description: Invalid role provided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Invalid role. Valid roles are: guest, client, partner, sales, cse, coach, admin, probono, test, customer, technology, business, assistant"
+                statusCode: 400
+        '401':
+          description: Unauthorized - No valid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Unauthorized access"
+                statusCode: 401
+
+  /v1/user/referrals/summary:
+    get:
+      tags:
+        - User
+      summary: Get referral summary
+      description: |
+        Retrieves the authenticated user's referral summary including total referrals, 
+        successful referrals, total earnings, and the user's referral link.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: getReferralSummary
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Referral summary retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ReferralSummary'
+              example:
+                success: true
+                message: "Referral summary retrieved successfully"
+                statusCode: 200
+                data:
+                  totalReferrals: 15
+                  successfulReferrals: 10
+                  totalEarnings: 100
+                  referralLink: "https://cvtocareer.com/register?ref=abc123xyz"
+        '401':
+          description: Unauthorized - No valid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Unauthorized access"
+                statusCode: 401
+
+  /v1/user/referrals:
+    get:
+      tags:
+        - User
+      summary: Get all user referrals
+      description: |
+        Retrieves all users who registered using the authenticated user's referral link.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: getUserReferrals
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Referrals retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          referrals:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/Referral'
+                          count:
+                            type: integer
+              example:
+                success: true
+                message: "Referrals retrieved successfully"
+                statusCode: 200
+                data:
+                  referrals:
+                    - id: "referral-string-123"
+                      status: "APPROVED"
+                      createdAt: "2024-01-15T10:30:00Z"
+                      updatedAt: "2024-01-20T14:45:00Z"
+                      user:
+                        id: "user-string-456"
+                        firstName: "Jane"
+                        lastName: "Smith"
+                        email: "jane.smith@example.com"
+                        profilePicture:
+                          url: "https://example.com/profile.jpg"
+                          key: "profiles/user-456/profile.jpg"
+                          filename: "profile.jpg"
+                    - id: "referral-string-456"
+                      status: "PENDING"
+                      createdAt: "2024-01-16T11:00:00Z"
+                      updatedAt: "2024-01-16T11:00:00Z"
+                      user:
+                        id: "user-string-789"
+                        firstName: "Bob"
+                        lastName: "Johnson"
+                        email: "bob.johnson@example.com"
+                        profilePicture: null
+                  count: 2
+        '401':
+          description: Unauthorized - No valid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Unauthorized access"
+                statusCode: 401
+
+  /v1/user/referrals/claim:
+    post:
+      tags:
+        - User
+      summary: Claim a referral
+      description: |
+        Validates and claims a referral by confirming the authenticated user was invited 
+        by the provided referrer details.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        
+        **Process:**
+        1. Validates the referrer exists by email or phone number
+        2. Confirms the authenticated user was actually referred by this referrer
+        3. Updates the referral status to APPROVED
+        4. Sends notifications to the referrer
+      operationId: claimReferral
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClaimReferralRequest'
+            example:
+              firstName: "John"
+              middleName: "William"
+              lastName: "Doe"
+              email: "referrer@example.com"
+              phoneNumber: "+1234567890"
+      responses:
+        '200':
+          description: Referral claimed successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ClaimReferralResponse'
+              example:
+                success: true
+                message: "Referral claimed successfully"
+                statusCode: 200
+                data:
+                  success: true
+                  message: "Referral claimed successfully"
+                  referrerName: "John Doe"
+        '400':
+          description: Bad request - Cannot claim referral
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                not_referred:
+                  summary: User was not referred by this person
+                  value:
+                    success: false
+                    message: "You were not referred by this user. Cannot claim referral."
+                    statusCode: 400
+                self_refer:
+                  summary: Cannot refer yourself
+                  value:
+                    success: false
+                    message: "You cannot refer yourself"
+                    statusCode: 400
+        '401':
+          description: Unauthorized - No valid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Unauthorized access"
+                statusCode: 401
+        '404':
+          description: Referrer not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "No referrer found with the provided email or phone number"
+                statusCode: 404
+
+  /v1/user/referrals/send:
+    post:
+      tags:
+        - User
+      summary: Send referral email
+      description: |
+        Sends a referral invitation email to a potential referral.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        
+        The email will include:
+        - The referrer's name
+        - A personalized referral link
+        - Instructions on how to sign up
+      operationId: sendReferralEmail
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendReferralEmailRequest'
+            example:
+              firstName: "Jane"
+              middleName: "Marie"
+              lastName: "Smith"
+              email: "jane.smith@example.com"
+              phoneNumber: "+1987654321"
+      responses:
+        '200':
+          description: Referral email sent successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/SendReferralEmailResponse'
+              example:
+                success: true
+                message: "Referral email sent successfully"
+                statusCode: 200
+                data:
+                  success: true
+                  message: "Referral email sent successfully"
+                  referralLink: "https://cvtocareer.com/register?ref=abc123xyz"
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                self_refer:
+                  summary: Cannot refer yourself
+                  value:
+                    success: false
+                    message: "You cannot refer yourself"
+                    statusCode: 400
+        '401':
+          description: Unauthorized - No valid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Unauthorized access"
+                statusCode: 401
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "User not found"
+                statusCode: 404
+
+  /v1/user/referrals/bulk-upload:
+    post:
+      tags:
+        - User
+      summary: Bulk upload referrals
+      description: |
+        Sends referral invitation emails to multiple recipients at once.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        
+        **Features:**
+        - Accepts an array of referral recipients
+        - Skips self-referrals automatically
+        - Returns count of successful and failed emails
+        - Provides list of failed email addresses
+      operationId: bulkUploadReferrals
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BulkUploadReferralsRequest'
+            example:
+              referrals:
+                - firstName: "Jane"
+                  lastName: "Smith"
+                  middleName: "Marie"
+                  email: "jane.smith@example.com"
+                  phoneNumber: "+1987654321"
+                - firstName: "Bob"
+                  lastName: "Johnson"
+                  email: "bob.johnson@example.com"
+                  phoneNumber: "+1122334455"
+      responses:
+        '200':
+          description: Bulk referral emails processed
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/BulkUploadReferralsResponse'
+              example:
+                success: true
+                message: "Successfully sent 2 referral emails"
+                statusCode: 200
+                data:
+                  success: true
+                  message: "Successfully sent 2 referral emails"
+                  totalSent: 2
+                  failed: 0
+                  failedEmails: []
+        '400':
+          description: Bad request - Empty or invalid referrals array
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Referrals array is required"
+                statusCode: 400
+        '401':
+          description: Unauthorized - No valid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Unauthorized access"
+                statusCode: 401
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "User not found"
+                statusCode: 404
+
+  /v1/user/profile/history:
+    get:
+      tags:
+        - User
+      summary: Get profile history
+      description: |
+        Retrieves the authenticated user's profile history including applications, 
+        sessions, interview preparations, and profile updates.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        
+        **Filtering:** Use the `type` query parameter to filter by specific history types:
+        - `applications` - Job applications
+        - `sessions` - Coaching/counseling sessions
+        - `interview-preps` - Interview preparation records
+        - `profile-updates` - Profile update history
+        
+        **Pagination:** Use `page` and `limit` query parameters for pagination.
+      operationId: getProfileHistory
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+          description: Page number for pagination
+          example: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+          description: Number of items per page
+          example: 20
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [applications, sessions, interview-preps, profile-updates]
+          description: Filter by history type (optional)
+          example: "applications"
+      responses:
+        '200':
+          description: Profile history retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ProfileHistory'
+              example:
+                success: true
+                message: "Profile history retrieved successfully"
+                statusCode: 200
+                data:
+                  applications:
+                    - id: "app-string-123"
+                      Job_Title: "Software Engineer"
+                      Client: "Tech Corp"
+                      Status: "Submitted"
+                      Country: "Nigeria"
+                      Location: "Lagos"
+                      Application_Source: "LinkedIn"
+                      createdAt: "2024-01-15T10:30:00Z"
+                      updatedAt: "2024-01-15T10:30:00Z"
+                  sessions:
+                    - id: "session-string-123"
+                      sessionType: "COACHING"
+                      sessionStatus: "COMPLETED"
+                      time:
+                        startTime: "2024-01-20T14:00:00Z"
+                        endTime: "2024-01-20T15:00:00Z"
+                      duration: 60
+                      description: "Discussed career goals and resume improvements"
+                      meetingLink: "https://meet.google.com/ipd-yhtc-kkg"
+                      prepStatus: "COMPLETED"
+                      createdAt: "2024-01-18T09:00:00Z"
+                      updatedAt: "2024-01-20T15:00:00Z"
+                  interviewPreps:
+                    - id: "prep-string-123"
+                      userRole: "Software Engineer"
+                      jobLink: "https://linkedin.com/jobs/123456"
+                      interviewerInformation: "John Smith, Hiring Manager"
+                      interview:
+                        - question: "Tell me about yourself"
+                          answer: "I am a software engineer with 5 years of experience..."
+                        - question: "Why do you want this job?"
+                          answer: "I am passionate about the company's mission..."
+                      isEmailSent: true
+                      createdAt: "2024-01-10T11:00:00Z"
+                      updatedAt: "2024-01-10T11:00:00Z"
+                  profileUpdates:
+                    - id: "profile-string-123"
+                      name: "primary"
+                      role: "Software Engineer"
+                      titles: ["Software Engineer", "Full Stack Developer"]
+                      keywords: ["JavaScript", "React", "Node.js"]
+                      country: "Nigeria"
+                      state: ["Lagos"]
+                      city: ["Lagos"]
+                      isActive: true
+                      isApproved: true
+                      createdAt: "2024-01-01T00:00:00Z"
+                      updatedAt: "2024-01-15T10:00:00Z"
+                  pagination:
+                    page: 1
+                    limit: 20
+                    total: 45
+                  summary:
+                    totalApplications: 25
+                    totalSessions: 10
+                    totalInterviewPreps: 5
+                    totalProfiles: 5
+        '401':
+          description: Unauthorized - No valid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Unauthorized access"
+                statusCode: 401
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "User not found"
+                statusCode: 404
+
+  /v1/user/{userId}/change-role:
+    patch:
+      tags:
+        - User
+      summary: Change user role
+      description: |
+        Changes a user's role to a new role.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        
+        **Valid Roles:** guest, client, partner, sales, cse, coach, admin, probono, test, customer, technology, business, assistant
+      operationId: changeUserRole
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+          description: The ID of the user to update
+          example: "user-string-123"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeRoleRequest'
+            example:
+              role: "coach"
+      responses:
+        '200':
+          description: User role changed successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          user:
+                            $ref: '#/components/schemas/User'
+              example:
+                success: true
+                message: "User role changed to 'coach' successfully"
+                statusCode: 200
+                data:
+                  user:
+                    id: "user-string-123"
+                    email: "john.doe@example.com"
+                    firstName: "John"
+                    lastName: "Doe"
+                    role: "coach"
+        '400':
+          description: Invalid role or missing parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missing_role:
+                  summary: Role not provided
+                  value:
+                    success: false
+                    message: "New role is required"
+                    statusCode: 400
+                invalid_role:
+                  summary: Invalid role
+                  value:
+                    success: false
+                    message: "Invalid role. Valid roles are: guest, client, partner, sales, cse, coach, admin, probono, test, customer, technology, business, assistant"
+                    statusCode: 400
+        '401':
+          description: Unauthorized - No valid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Unauthorized access"
+                statusCode: 401
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "User not found"
+                statusCode: 404
+
+components:
+  schemas:
+    UpdateUserRequest:
+      type: object
+      properties:
+        firstName:
+          type: string
+          description: User's first name
+          example: "John"
+        lastName:
+          type: string
+          description: User's last name
+          example: "Doe"
+        middleName:
+          type: string
+          description: User's middle name
+          example: "William"
+        gender:
+          type: string
+          enum: ["Male", "Female", "Prefer Not to Say"]
+          description: User's gender
+          example: "Male"
+        businessName:
+          type: string
+          description: Business name (if applicable)
+          example: "Tech Solutions Ltd"
+        phoneNumber:
+          type: string
+          description: Phone number
+          example: "+1234567890"
+        whatsappNumber:
+          type: string
+          description: WhatsApp number
+          example: "+1234567890"
+        country:
+          type: string
+          description: Country of residence
+          example: "Nigeria"
+        currentCityOfResidence:
+          type: string
+          description: Current city of residence
+          example: "Lagos"
+        profilePicture:
+          type: object
+          description: Profile picture information
+          properties:
+            url:
+              type: string
+              description: URL of the profile picture
+              example: "https://example.com/profile.jpg"
+            key:
+              type: string
+              description: Storage key
+              example: "profiles/user-123/profile.jpg"
+            filename:
+              type: string
+              description: Original filename
+              example: "profile.jpg"
+        socials:
+          type: array
+          description: Social media platforms followed
+          items:
+            type: string
+            enum: ["F", "L", "I", "X"]
+          example: ["F", "L"]
+        slackId:
+          type: string
+          description: Slack user ID
+          example: "U12345678"
+        bankName:
+          type: string
+          description: Bank name for payouts
+          example: "First Bank"
+        bsbCode:
+          type: string
+          description: BSB code
+          example: "123456"
+        bankAccountNo:
+          type: string
+          description: Bank account number
+          example: "1234567890"
+        bankAccountName:
+          type: string
+          description: Bank account name
+          example: "John Doe"
+
+    ChangeRoleRequest:
+      type: object
+      required:
+        - role
+      properties:
+        role:
+          type: string
+          enum: [guest, client, partner, sales, cse, coach, admin, probono, test, customer, technology, business, assistant]
+          description: The new role to assign to the user
+          example: "coach"
+
+    ReferralSummary:
+      type: object
+      description: Referral summary for the authenticated user
+      properties:
+        totalReferrals:
+          type: integer
+          description: Total number of referrals made by the user
+          example: 15
+        successfulReferrals:
+          type: integer
+          description: Number of successful (approved) referrals
+          example: 10
+        totalEarnings:
+          type: number
+          description: Total earnings from referrals (in dollars)
+          example: 100
+        referralLink:
+          type: string
+          description: The user's unique referral link
+          example: "https://cvtocareer.com/register?ref=abc123xyz"
+
+    Referral:
+      type: object
+      description: A referral made by a user
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the referral
+          example: "referral-string-123"
+        status:
+          type: string
+          enum: [PENDING, APPROVED, REJECTED]
+          description: Status of the referral
+          example: "APPROVED"
+        createdAt:
+          type: string
+          format: date-time
+          description: When the referral was created
+          example: "2024-01-15T10:30:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          description: When the referral was last updated
+          example: "2024-01-20T14:45:00Z"
+        user:
+          type: object
+          description: The user who was referred
+          properties:
+            id:
+              type: string
+              description: User ID
+              example: "user-string-456"
+            firstName:
+              type: string
+              description: First name
+              example: "Jane"
+            lastName:
+              type: string
+              description: Last name
+              example: "Smith"
+            email:
+              type: string
+              description: Email address
+              example: "jane.smith@example.com"
+            profilePicture:
+              type: object
+              nullable: true
+              description: Profile picture information
+              properties:
+                url:
+                  type: string
+                  description: URL of the profile picture
+                  example: "https://example.com/profile.jpg"
+                key:
+                  type: string
+                  description: Storage key
+                  example: "profiles/user-456/profile.jpg"
+                filename:
+                  type: string
+                  description: Original filename
+                  example: "profile.jpg"
+
+    ClaimReferralRequest:
+      type: object
+      required:
+        - firstName
+        - lastName
+        - email
+        - phoneNumber
+      properties:
+        firstName:
+          type: string
+          description: Referrer's first name
+          example: "John"
+        middleName:
+          type: string
+          description: Referrer's middle name
+          example: "William"
+        lastName:
+          type: string
+          description: Referrer's last name
+          example: "Doe"
+        email:
+          type: string
+          format: email
+          description: Referrer's email address
+          example: "referrer@example.com"
+        phoneNumber:
+          type: string
+          description: Referrer's phone number
+          example: "+1234567890"
+
+    ClaimReferralResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the claim was successful
+          example: true
+        message:
+          type: string
+          description: Success message
+          example: "Referral claimed successfully"
+        referrerName:
+          type: string
+          description: Name of the referrer
+          example: "John Doe"
+
+    SendReferralEmailRequest:
+      type: object
+      required:
+        - firstName
+        - lastName
+        - email
+        - phoneNumber
+      properties:
+        firstName:
+          type: string
+          description: Recipient's first name
+          example: "Jane"
+        middleName:
+          type: string
+          description: Recipient's middle name
+          example: "Marie"
+        lastName:
+          type: string
+          description: Recipient's last name
+          example: "Smith"
+        email:
+          type: string
+          format: email
+          description: Recipient's email address
+          example: "jane.smith@example.com"
+        phoneNumber:
+          type: string
+          description: Recipient's phone number
+          example: "+1987654321"
+
+    SendReferralEmailResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the email was sent successfully
+          example: true
+        message:
+          type: string
+          description: Success message
+          example: "Referral email sent successfully"
+        referralLink:
+          type: string
+          description: The referral link that was included in the email
+          example: "https://cvtocareer.com/register?ref=abc123xyz"
+
+    BulkUploadReferralsRequest:
+      type: object
+      required:
+        - referrals
+      properties:
+        referrals:
+          type: array
+          description: Array of referral recipients
+          items:
+            type: object
+            required:
+              - firstName
+              - lastName
+              - email
+              - phoneNumber
+            properties:
+              firstName:
+                type: string
+                description: Recipient's first name
+                example: "Jane"
+              middleName:
+                type: string
+                description: Recipient's middle name
+                example: "Marie"
+              lastName:
+                type: string
+                description: Recipient's last name
+                example: "Smith"
+              email:
+                type: string
+                format: email
+                description: Recipient's email address
+                example: "jane.smith@example.com"
+              phoneNumber:
+                type: string
+                description: Recipient's phone number
+                example: "+1987654321"
+
+    BulkUploadReferralsResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the bulk upload was processed
+          example: true
+        message:
+          type: string
+          description: Summary message
+          example: "Successfully sent 2 referral emails"
+        totalSent:
+          type: integer
+          description: Number of emails sent successfully
+          example: 2
+        failed:
+          type: integer
+          description: Number of failed emails
+          example: 0
+        failedEmails:
+          type: array
+          description: List of email addresses that failed
+          items:
+            type: string
+          example: []
+
+    ProfileHistory:
+      type: object
+      description: Profile history containing applications, sessions, interview preps, and profile updates
+      properties:
+        applications:
+          type: array
+          description: List of job applications
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                description: Application ID
+                example: "app-string-123"
+              Job_Title:
+                type: string
+                description: Job title
+                example: "Software Engineer"
+              Client:
+                type: string
+                description: Client/company name
+                example: "Tech Corp"
+              Status:
+                type: string
+                description: Application status
+                example: "Submitted"
+              Country:
+                type: string
+                description: Country
+                example: "Nigeria"
+              Location:
+                type: string
+                description: Location
+                example: "Lagos"
+              Application_Source:
+                type: string
+                description: Source of the application
+                example: "LinkedIn"
+              createdAt:
+                type: string
+                format: date-time
+                description: Creation timestamp
+              updatedAt:
+                type: string
+                format: date-time
+                description: Last update timestamp
+        sessions:
+          type: array
+          description: List of coaching/counseling sessions
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                description: Session ID
+                example: "session-string-123"
+              sessionType:
+                type: string
+                description: Type of session
+                example: "COACHING"
+              sessionStatus:
+                type: string
+                description: Session status
+                example: "COMPLETED"
+              time:
+                type: object
+                description: Session time information
+                properties:
+                  startTime:
+                    type: string
+                    format: date-time
+                    description: Session start time
+                  endTime:
+                    type: string
+                    format: date-time
+                    description: Session end time
+              duration:
+                type: integer
+                description: Duration in minutes
+                example: 60
+              description:
+                type: string
+                description: Session description
+                example: "Discussed career goals and resume improvements"
+              meetingLink:
+                type: string
+                description: Meeting link URL
+                example: "https://meet.google.com/ipd-yhtc-kkg"
+              prepStatus:
+                type: string
+                description: Preparation status
+                example: "COMPLETED"
+              createdAt:
+                type: string
+                format: date-time
+                description: Creation timestamp
+              updatedAt:
+                type: string
+                format: date-time
+                description: Last update timestamp
+        interviewPreps:
+          type: array
+          description: List of interview preparation records
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                description: Interview prep ID
+                example: "prep-string-123"
+              userRole:
+                type: string
+                description: User's role for the interview
+                example: "Software Engineer"
+              jobLink:
+                type: string
+                description: Link to the job posting
+                example: "https://linkedin.com/jobs/123456"
+              interviewerInformation:
+                type: string
+                description: Information about the interviewer
+                example: "John Smith, Hiring Manager"
+              interview:
+                type: array
+                description: Array of interview questions and answers
+                items:
+                  type: object
+                  properties:
+                    question:
+                      type: string
+                      description: Interview question
+                    answer:
+                      type: string
+                      description: Prepared answer
+              isEmailSent:
+                type: boolean
+                description: Whether confirmation email was sent
+                example: true
+              createdAt:
+                type: string
+                format: date-time
+                description: Creation timestamp
+              updatedAt:
+                type: string
+                format: date-time
+                description: Last update timestamp
+        profileUpdates:
+          type: array
+          description: List of profile updates
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                description: Profile ID
+                example: "profile-string-123"
+              name:
+                type: string
+                description: Profile name/type
+                example: "primary"
+              role:
+                type: string
+                description: Professional role
+                example: "Software Engineer"
+              titles:
+                type: array
+                description: Job titles
+                items:
+                  type: string
+                example: ["Software Engineer", "Full Stack Developer"]
+              keywords:
+                type: array
+                description: Skills/keywords
+                items:
+                  type: string
+                example: ["JavaScript", "React", "Node.js"]
+              country:
+                type: string
+                description: Country
+                example: "Nigeria"
+              state:
+                type: array
+                description: States
+                items:
+                  type: string
+                example: ["Lagos"]
+              city:
+                type: array
+                description: Cities
+                items:
+                  type: string
+                example: ["Lagos"]
+              isActive:
+                type: boolean
+                description: Whether profile is active
+                example: true
+              isApproved:
+                type: boolean
+                description: Whether profile is approved
+                example: true
+              createdAt:
+                type: string
+                format: date-time
+                description: Creation timestamp
+              updatedAt:
+                type: string
+                format: date-time
+                description: Last update timestamp
+        pagination:
+          type: object
+          description: Pagination information
+          properties:
+            page:
+              type: integer
+              description: Current page number
+              example: 1
+            limit:
+              type: integer
+              description: Items per page
+              example: 20
+            total:
+              type: integer
+              description: Total number of items
+              example: 45
+        summary:
+          type: object
+          description: Summary counts (only present when no type filter is applied)
+          properties:
+            totalApplications:
+              type: integer
+              description: Total number of applications
+              example: 25
+            totalSessions:
+              type: integer
+              description: Total number of sessions
+              example: 10
+            totalInterviewPreps:
+              type: integer
+              description: Total number of interview preparations
+              example: 5
+            totalProfiles:
+              type: integer
+              description: Total number of profiles
+              example: 5

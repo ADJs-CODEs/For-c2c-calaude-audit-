@@ -1,0 +1,387 @@
+# Client Availability API Paths
+/v1/client-availability:
+  post:
+    tags:
+      - Client Availability
+    summary: Create a new availability
+    description: Creates a new availability slot for a client
+    security:
+      - bearerAuth: []
+      - cookieAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateClientAvailabilityRequest'
+    responses:
+      "201":
+        description: Availability created successfully
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+      "400":
+        description: Bad request
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+
+/v1/client-availability/my-availabilities:
+  get:
+    tags:
+      - Client Availability
+    summary: Get my availabilities
+    description: Get all availabilities for the authenticated client
+    security:
+      - bearerAuth: []
+      - cookieAuth: []
+    responses:
+      "200":
+        description: Availabilities retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+
+/v1/client-availability/all:
+  get:
+    tags:
+      - Client Availability
+    summary: Get all availabilities (Admin only)
+    description: Get all availabilities in the system (Admin only)
+    security:
+      - bearerAuth: []
+      - cookieAuth: []
+    responses:
+      "200":
+        description: All availabilities retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+
+/v1/client-availability/coach/{coachId}:
+  get:
+    tags:
+      - Client Availability
+    summary: Get availabilities for a coach to view
+    description: Get all available slots for a specific coach to view client availabilities
+    security:
+      - bearerAuth: []
+      - cookieAuth: []
+    parameters:
+      - name: coachId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: string
+        description: Coach ID
+      - name: sessionType
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+            - screening_preparation
+            - interview_panel
+            - career_consultation
+        description: Filter by session type
+      - name: day
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+            - sunday
+            - monday
+            - tuesday
+            - wednesday
+            - thursday
+            - friday
+            - saturday
+        description: Filter by day of the week
+    responses:
+      "200":
+        description: Client availabilities retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+      "404":
+        description: Coach not found
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+
+/v1/client-availability/{availabilityId}:
+  get:
+    tags:
+      - Client Availability
+    summary: Get availability by ID
+    description: Get an availability by its ID
+    security:
+      - bearerAuth: []
+      - cookieAuth: []
+    parameters:
+      - name: availabilityId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: string
+        description: Availability ID
+    responses:
+      "200":
+        description: Availability retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+      "404":
+        description: Availability not found
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+
+  patch:
+    tags:
+      - Client Availability
+    summary: Update an availability
+    description: Update an availability (Client only - own availabilities)
+    security:
+      - bearerAuth: []
+      - cookieAuth: []
+    parameters:
+      - name: availabilityId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: string
+        description: Availability ID
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UpdateClientAvailabilityRequest'
+    responses:
+      "200":
+        description: Availability updated successfully
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+      "403":
+        description: Forbidden - Can only update your own availabilities
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+      "404":
+        description: Availability not found
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+
+  delete:
+    tags:
+      - Client Availability
+    summary: Delete an availability
+    description: Delete an availability (Client only - own availabilities)
+    security:
+      - bearerAuth: []
+      - cookieAuth: []
+    parameters:
+      - name: availabilityId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: string
+        description: Availability ID
+    responses:
+      "200":
+        description: Availability deleted successfully
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuccessResponse"
+      "403":
+        description: Forbidden - Can only delete your own availabilities
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+      "404":
+        description: Availability not found
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErrorResponse"
+
+# Component Schemas
+components:
+  schemas:
+    ClientAvailability:
+      type: object
+      properties:
+        id:
+          type: string
+          format: string
+          description: Unique identifier for the availability
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        day:
+          type: string
+          enum:
+            - sunday
+            - monday
+            - tuesday
+            - wednesday
+            - thursday
+            - friday
+            - saturday
+          description: Day of the week
+          example: "monday"
+        timezone:
+          type: string
+          description: Timezone for the availability
+          example: "Africa/Lagos"
+        startTime:
+          type: string
+          description: Start time in HH:MM format
+          example: "09:00"
+        endTime:
+          type: string
+          description: End time in HH:MM format
+          example: "10:00"
+        sessionType:
+          type: string
+          enum:
+            - screening_preparation
+            - interview_panel
+            - career_consultation
+          description: Type of session the client is available for
+          example: "screening_preparation"
+        isAvailable:
+          type: boolean
+          description: Whether the availability is active
+          default: true
+        isDeleted:
+          type: boolean
+          description: Whether the availability has been soft deleted
+          default: false
+        clientId:
+          type: string
+          format: string
+          description: ID of the client who owns this availability
+          example: "123e4567-e89b-12d3-a456-426614174001"
+        client:
+          type: object
+          description: Client information (when populated)
+          properties:
+            id:
+              type: string
+              format: string
+            firstName:
+              type: string
+            lastName:
+              type: string
+            email:
+              type: string
+            profilePicture:
+              type: object
+        notes:
+          type: string
+          description: Optional notes about the availability
+          example: "Available for morning sessions"
+        createdAt:
+          type: string
+          format: date-time
+          description: Creation timestamp
+        updatedAt:
+          type: string
+          format: date-time
+          description: Last update timestamp
+
+    CreateClientAvailabilityRequest:
+      type: object
+      required:
+        - date
+        - timezone
+        - startTime
+        - endTime
+        - sessionType
+      properties:
+        date:
+          type: string
+          format: date
+          description: Date for the availability in YYYY-MM-DD format
+          example: "2026-04-17"
+        timezone:
+          type: string
+          description: Timezone for the availability (e.g., 'Africa/Lagos', 'America/New_York')
+          example: "Africa/Lagos"
+        startTime:
+          type: string
+          description: Start time in HH:MM format (24-hour)
+          example: "09:00"
+        endTime:
+          type: string
+          description: End time in HH:MM format (24-hour)
+          example: "10:00"
+        sessionType:
+          type: string
+          enum:
+            - screening_preparation
+            - interview_panel
+            - career_consultation
+          description: Type of session the client is available for
+          example: "screening_preparation"
+        notes:
+          type: string
+          description: Optional notes about the availability
+          example: "Available for morning sessions"
+
+    UpdateClientAvailabilityRequest:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+          description: Date for the availability in YYYY-MM-DD format
+          example: "2026-04-17"
+        timezone:
+          type: string
+          description: Timezone for the availability
+          example: "Africa/Lagos"
+        startTime:
+          type: string
+          description: Start time in HH:MM format (24-hour)
+          example: "10:00"
+        endTime:
+          type: string
+          description: End time in HH:MM format (24-hour)
+          example: "11:00"
+        sessionType:
+          type: string
+          enum:
+            - screening_preparation
+            - interview_panel
+            - career_consultation
+          description: Type of session the client is available for
+          example: "interview_panel"
+        isAvailable:
+          type: boolean
+          description: Whether the availability is active
+          example: true
+        notes:
+          type: string
+          description: Optional notes about the availability
+          example: "Updated availability"

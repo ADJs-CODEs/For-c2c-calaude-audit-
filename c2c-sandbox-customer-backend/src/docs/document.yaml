@@ -1,0 +1,484 @@
+# Document API Documentation
+
+components:
+  schemas:
+    ShortenWordsRequest:
+      type: object
+      required:
+        - words
+      properties:
+        words:
+          type: array
+          items:
+            type: string
+          description: Array of words/keywords to shorten
+          example: ["Software Engineer", "Machine Learning Engineer", "Data Analyst"]
+
+    ShortenedWord:
+      type: object
+      properties:
+        long:
+          type: string
+          description: Original word/keyword
+          example: "Machine Learning Engineer"
+        short:
+          type: string
+          description: Shortened version (2 words or fewer)
+          example: "ML Engineer"
+
+    ShortenWordsResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: "Request Success"
+        statusCode:
+          type: integer
+          example: 200
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShortenedWord'
+
+    CvDataPoints:
+      type: object
+      properties:
+        cvType:
+          type: string
+          enum: [native, refined, extracted, default]
+          description: Type of CV data
+        contactInformation:
+          type: string
+          description: Contact information
+        professionalSummary:
+          type: string
+          description: Professional summary
+        workExperience:
+          type: array
+          items:
+            type: object
+            properties:
+              jobTitle:
+                type: string
+              organization:
+                type: string
+              dates:
+                type: string
+              description:
+                type: string
+        education:
+          type: array
+          items:
+            type: object
+            properties:
+              degree:
+                type: string
+              organization:
+                type: string
+              description:
+                type: string
+              dates:
+                type: string
+        skills:
+          type: array
+          items:
+            type: string
+        achievements:
+          type: array
+          items:
+            type: string
+        certificationsLicenses:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              organization:
+                type: string
+              dates:
+                type: string
+              description:
+                type: string
+        relevantProjects:
+          type: array
+          items:
+            type: string
+        languages:
+          type: array
+          items:
+            type: string
+        professionalAssociationsVolunteerWork:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              organization:
+                type: string
+              dates:
+                type: string
+              description:
+                type: string
+
+paths:
+  /v1/documents/shorten-words:
+    post:
+      tags:
+        - Document
+      summary: Shorten words/keywords using AI
+      description: |
+        Shorten role titles/keywords that contain more than 2 words using AI.
+        Returns an array of objects with original (long) and shortened (short) versions.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+        
+        **Slack Notification:** A Slack notification is sent when the feature is used.
+      operationId: shortenWords
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShortenWordsRequest'
+            examples:
+              singleWord:
+                summary: Single word that needs shortening
+                value:
+                  words: ["Machine Learning Engineer"]
+              multipleWords:
+                summary: Multiple words with some needing shortening
+                value:
+                  words: ["Software Engineer", "Machine Learning Engineer", "Data Analyst", "Senior Software Developer"]
+      responses:
+        '200':
+          description: Words shortened successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShortenWordsResponse'
+              example:
+                success: true
+                message: "Request Success"
+                statusCode: 200
+                data:
+                  - long: "Software Engineer"
+                    short: "Software Engineer"
+                  - long: "Machine Learning Engineer"
+                    short: "ML Engineer"
+                  - long: "Data Analyst"
+                    short: "Data Analyst"
+                  - long: "Senior Software Developer"
+                    short: "Software Developer"
+        '400':
+          description: Bad request - Missing or invalid parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missingWords:
+                  summary: Missing words array
+                  value:
+                    success: false
+                    message: "Words array is required and must not be empty"
+                    statusCode: 400
+                emptyWords:
+                  summary: Empty words array
+                  value:
+                    success: false
+                    message: "Words array is required and must not be empty"
+                    statusCode: 400
+        '401':
+          description: Unauthorized - User not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "User not authenticated"
+                statusCode: 401
+        '500':
+          description: Internal server error - AI processing failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Failed to process words"
+                statusCode: 500
+
+  /v1/documents/extract-cv-data-points:
+    post:
+      tags:
+        - Document
+      summary: Extract CV data points from an uploaded document
+      description: |
+        Extract structured data points from an uploaded CV/resume document.
+        This endpoint downloads the document, extracts text content, and processes it to extract
+        structured information like work experience, education, skills, etc.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: extractCvDataPoints
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - id
+              properties:
+                id:
+                  type: string
+                  description: Upload ID of the CV/resume document
+                  example: "upload-string-123"
+            example:
+              id: "upload-string-123"
+      responses:
+        '200':
+          description: CV data points extracted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  statusCode:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      upload:
+                        $ref: '#/components/schemas/Upload'
+                      cvDataPoints:
+                        $ref: '#/components/schemas/CvDataPoints'
+              example:
+                success: true
+                message: "CV data points extracted successfully"
+                statusCode: 200
+                data:
+                  upload:
+                    id: "upload-string-123"
+                    userId: "user-string-123"
+                    type: "resume"
+                    status: "Pending"
+                    document:
+                      url: "https://example.com/resume.pdf"
+                      publicId: "resume_123"
+                      name: "My Resume.pdf"
+                      size: 102400
+                      mimeType: "application/pdf"
+                    isDeleted: false
+                    source: "client"
+                    cvDataPoints:
+                      cvType: "extracted"
+                      contactInformation: "Extracted from document"
+                      professionalSummary: "Professional summary extracted from CV"
+                      workExperience: []
+                      education: []
+                      skills: []
+                      achievements: []
+                      certificationsLicenses: []
+                      relevantProjects: []
+                      languages: []
+                      professionalAssociationsVolunteerWork: []
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missingId:
+                  summary: Missing upload ID
+                  value:
+                    success: false
+                    message: "Upload ID is required"
+                    statusCode: 400
+                notFound:
+                  summary: Resume not found
+                  value:
+                    success: false
+                    message: "Resume not found or does not belong to user"
+                    statusCode: 404
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Failed to extract CV data points
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Failed to extract CV data points"
+                statusCode: 500
+
+  /v1/documents/{id}/extracted-data:
+    get:
+      tags:
+        - Document
+      summary: Get extracted CV data points for a specific document
+      description: |
+        Retrieve the extracted structured data points for a specific CV document.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: getExtractedCvDataPoints
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Upload ID of the CV document
+      responses:
+        '200':
+          description: Extracted CV data points retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  statusCode:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      cvDataPoints:
+                        $ref: '#/components/schemas/CvDataPoints'
+              example:
+                success: true
+                message: "Extracted CV data points retrieved successfully"
+                statusCode: 200
+                data:
+                  cvDataPoints:
+                    cvType: "extracted"
+                    contactInformation: "Extracted from document"
+                    professionalSummary: "Professional summary extracted from CV"
+                    workExperience: []
+                    education: []
+                    skills: []
+                    achievements: []
+                    certificationsLicenses: []
+                    relevantProjects: []
+                    languages: []
+                    professionalAssociationsVolunteerWork: []
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "User not authenticated"
+                statusCode: 401
+        '404':
+          description: Document not found or no extracted data points
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                notFound:
+                  summary: Document not found
+                  value:
+                    success: false
+                    message: "Resume not found or does not belong to user"
+                    statusCode: 404
+                noData:
+                  summary: No extracted data points
+                  value:
+                    success: false
+                    message: "No extracted data points found for this document"
+                    statusCode: 404
+
+  /v1/documents/default/extracted-data:
+    get:
+      tags:
+        - Document
+      summary: Get default CV data points for the user
+      description: |
+        Retrieve the extracted structured data points for the user's default CV.
+        Returns null if no default CV is set.
+        
+        **Authentication Required:** This endpoint requires a valid access token.
+      operationId: getDefaultCvDataPoints
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Default CV data points retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  statusCode:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      cvDataPoints:
+                        oneOf:
+                          - $ref: '#/components/schemas/CvDataPoints'
+                          - type: null
+              example:
+                success: true
+                message: "Default CV data points retrieved successfully"
+                statusCode: 200
+                data:
+                  cvDataPoints:
+                    cvType: "extracted"
+                    contactInformation: "Extracted from document"
+                    professionalSummary: "Professional summary extracted from CV"
+                    workExperience: []
+                    education: []
+                    skills: []
+                    achievements: []
+                    certificationsLicenses: []
+                    relevantProjects: []
+                    languages: []
+                    professionalAssociationsVolunteerWork: []
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "User not authenticated"
+                statusCode: 401
